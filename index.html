@@ -244,4 +244,7 @@ setLogin(ok);idle=Date.now();go('chat');
 if(keyOf()){S.products.filter(p=>p.status=='proses'&&!p.err).forEach(p=>run(p.id));if(S.auto!=today()){S.auto=today();save();setTimeout(autoOne,800)}}
 setInterval(()=>optimize(0),3600000)})();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(x=>logErr(x)));
-</script></body></html>
+</script>
+<script src="tambahan.js"></script>
+</body>
+</html>
