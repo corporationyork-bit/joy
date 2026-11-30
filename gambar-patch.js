@@ -52,6 +52,18 @@
   const origAi = ai;
   const isLimit = m => /rate limit|quota|exceed|429|402|resource.?exhausted|too many|credit|limit/i.test(m);
   window.ai = async function (...a) {
+    // Harga: hilangkan contoh 14.99 dari prompt supaya AI memilih harga sendiri
+    if (typeof a[0] === 'string' && a[0].includes('"price":14.99')) {
+      a[0] = a[0]
+        .replace(/"price":14\.99/g, '"price":0')
+        .replace('3 bullet points: buyer pain, goal achieved, market edge', '4 bullet points: buyer pain, goal achieved, market edge, and price benchmark (typical USD price range of 3 similar products sold on Gumroad or Etsy)')
+        .replace('Reply JSON only:', 'Set the price from the price benchmark in your research: slightly below the typical range because the store is new, between 5.00 and 15.00 (vary per product; never 0 and never 14.99). Say in "why" which benchmark you used. Reply JSON only:');
+    }
+    if (typeof a[0] === 'string') {
+      a[0] = a[0]
+        .replace('Evaluate buyer usefulness & readiness for', 'STRICT review (be harsh: give 8 or higher only if premium, complete, specific, no filler or repetition, and it truly matches its title) of')
+        .replace('Avoid fluff and avoid placeholders.', 'Make it PREMIUM: specific, detailed and complete, with concrete examples and ready-to-use parts. No filler, no repetition, no placeholders.');
+    }
     let lastErr;
     for (let round = 0; round < 3; round++) {
       const now = Date.now();
@@ -120,6 +132,59 @@
     }
     return toData(b);
   }
+
+  // Aturan: riset > harga > produksi > QC ketat > cek akhir harga & isi > baru masuk Assets
+  async function finalGate(p) {
+    const sample = p.type === 'foto'
+      ? `${(p.imgs || []).length} images generated. Prompts: ${(p.pr || []).join(' | ')}`
+      : `Length: ${(p.content || '').length} characters.\nExcerpt:\n${(p.content || '').slice(0, 2500)}`;
+    const raw = await ai(
+      `FINAL CHECK before listing. Product: "${p.title}" (${T[p.type] || p.type}), price $${p.price}.\nPrice reasoning: ${p.why}\nResearch: ${p.research}\nStore description: ${p.desc}\n${sample}\nCheck: (1) the price is fair for what is delivered and consistent with the research price benchmark; (2) the content really matches the title and description (no overpromising, real amount of content); (3) premium quality. Reply JSON only: {"price_ok":true,"content_ok":true,"fair_price":9.99,"issues":"short English feedback"}`,
+      'You are a strict final QA and pricing auditor.',
+      400
+    );
+    return parseJsonSafe(raw);
+  }
+
+  const origRun = run;
+  window.run = async function (id) {
+    await origRun(id);
+    const p = S.products.find(x => x.id === id);
+    if (!p || p.busy || !(p.status === 'review' || p.status === 'revisi')) return;
+    let reason = '';
+    let hold = false;
+    const score = +(p.qc && p.qc.s) || 0;
+    if (p.status === 'revisi' || score < 8) {
+      reason = 'QC: ' + ((p.qc && p.qc.t) || 'score too low');
+    } else {
+      try {
+        notify('Pengecekan akhir harga dan isi...');
+        const g = await finalGate(p);
+        if (g.content_ok === false) {
+          reason = 'Content does not match: ' + (g.issues || '');
+        } else if (g.price_ok === false && +g.fair_price > 0) {
+          p.price = Math.min(15, Math.max(5, +g.fair_price));
+          p.why = 'Price adjusted at final check: ' + (g.issues || '');
+        }
+      } catch (err) {
+        reason = 'Final check failed: ' + err.message;
+        hold = true;
+      }
+    }
+    if (reason) {
+      p.tries = (p.tries || 0) + 1;
+      p.note = 'Fix these issues: ' + reason;
+      p.status = 'proses';
+      p.st = hold ? 2 : 1;
+      p.err = 'Belum masuk Assets (ditolak): ' + reason;
+      ref();
+      if (p.tries < 3 && !hold) return window.run(id);
+      return;
+    }
+    p.err = '';
+    ref();
+    notify('Lolos semua pengecekan. Masuk Assets untuk diperiksa owner.');
+  };
 
   const origMake = make;
   window.make = async function (p) {
