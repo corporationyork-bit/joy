@@ -59,29 +59,32 @@
   const holder = document.createElement('div');
   holder.innerHTML = `
     <div class="c">
-      <b class="h">SOP Produk Digital (Otomatis, semua produk)</b>
-      <textarea id="sd" rows="5" readonly></textarea>
-      <small class="mu">Dipakai otomatis untuk semua produk. Ubah lewat Modes → Edit SOP.</small>
-    </div>
-    <div class="c">
       <b class="h">SOP Produksi Premium (3 Produk Acak)</b>
       <textarea id="sa" rows="5" readonly></textarea>
       <small class="mu">Dipakai kotak ⭐ Produksi 3 Premium. Ubah lewat Modes → Edit SOP.</small>
     </div>`;
   if (dig) { dig.replaceWith(...holder.children); }
+  else { document.querySelector('#v-atur')?.append(...holder.children); }
+  const ghostD = document.createElement('textarea');
+  ghostD.id = 'sd'; ghostD.hidden = true; document.body.appendChild(ghostD);
   const ghost = document.createElement('textarea');
   ghost.id = 'sf'; ghost.hidden = true; document.body.appendChild(ghost);
 
   // Tombol Edit SOP di Modes
-  const modes = byHead('Modes');
   const tsp = document.createElement('button');
   tsp.className = 'g'; tsp.id = 'tsp'; tsp.onclick = () => window.togSop();
-  modes?.querySelector('.row')?.append(tsp);
+  const mrow = $('#tpf')?.parentElement;
+  if (mrow) {
+    mrow.append(tsp);
+    mrow.style.display = 'grid';
+    mrow.style.gridTemplateColumns = '1fr 1fr';
+    mrow.style.gap = '8px';
+    mrow.querySelectorAll('button').forEach(b => { b.style.width = '100%'; b.style.fontSize = '12px'; });
+  }
 
   function sopSync() {
     const on = !!S.sopEdit;
-    const sd = $('#sd'), sa = $('#sa');
-    if (sd) { sd.value = S.sd || SD; sd.readOnly = !on; }
+    const sa = $('#sa');
     if (sa) { sa.value = S.sa || SA; sa.readOnly = !on; }
     const b = $('#tsp');
     if (b) b.textContent = 'Edit SOP: ' + (on ? '● ON (edit)' : '○ OFF (tersimpan)');
@@ -91,7 +94,6 @@
 
   window.togSop = function () {
     if (S.sopEdit) {
-      S.sd = $('#sd').value;
       S.sa = $('#sa').value;
       S.sopEdit = false;
       save(); rAtur(); notify('SOP tersimpan.');
@@ -123,6 +125,11 @@
       : '<p class="mu">No active production items in queue.</p>';
   };
 
+  const defSop = k => (k === 'foto' ? SF + ' ' : '') + T[k] +
+    ': real buyer solutions, clear structure, no empty placeholders, concise English buyer-benefit description, QC score min 7/10.';
+  const getSop = k => (S.sops && S.sops[k]) || defSop(k);
+  window.saveTypeSop = function (k, v) { S.sops = S.sops || {}; S.sops[k] = v; save(); };
+
   window.openReq = function (k) {
     const x = PT.find(a => a[0] === k);
     if (!x) return;
@@ -136,6 +143,8 @@
         </div>
         <small>Qty (jumlah isi produk, 1–12)</small>
         <input id="mq" type="number" min="1" max="12" value="4">
+        <small>SOP produk ini ${S.sopEdit ? '(mode edit aktif, otomatis tersimpan)' : '(terkunci; ubah di Settings → Modes → Edit SOP)'}</small>
+        <textarea id="ms" rows="4" ${S.sopEdit ? '' : 'readonly'} oninput="saveTypeSop('${k}',this.value)">${e(getSop(k))}</textarea>
         <small>Mau dibuat seperti apa?</small>
         <textarea id="mw" rows="4" placeholder="Contoh: untuk pemula, tema bisnis kopi, gaya sederhana"></textarea>
         <button onclick="startReq('${k}')">⭐ Start Request</button>
@@ -170,7 +179,7 @@
     const ctx = `Title: ${p.title}\nProduct type: ${T[p.type]}\nPrice: $${p.price}\nGoal: ${p.why}\n` +
       `${p.note ? 'Buyer brief / revision note: ' + p.note + '\n' : ''}` +
       `${p.prem ? 'PREMIUM SOP: ' + (S.sa || SA) + '\n' : ''}`;
-    const sop = S.sd || SD;
+    const sop = getSop(p.type);
     if (p.type === 'foto') {
       const raw = await ai(
         `${ctx}\nSOP: ${sop}\nCreate ${n} distinct stock photo/illustration prompts (no real people faces, no text, no brand logos), a 2-sentence English buyer-benefit description, and 15 English keywords. Reply JSON only: {"prompts":["..."],"desc":"...","keywords":["..."]}`,
