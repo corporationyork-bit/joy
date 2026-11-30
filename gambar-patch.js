@@ -42,22 +42,38 @@
     throw new Error(last);
   }
 
-  // Otomatis menunggu & mencoba ulang kalau kena batas Groq (rate limit)
+  // Pindah otomatis ke API lain kalau satu API kena batas / habis kuota / gagal
   const origAi = ai;
+  const isLimit = m => /rate limit|quota|exceed|429|402|resource.?exhausted|too many|credit|limit/i.test(m);
   window.ai = async function (...a) {
-    for (let t = 0; t < 4; t++) {
-      try {
-        return await origAi(...a);
-      } catch (err) {
-        const msg = String(err.message || err);
-        const m = /try again in ([\d.]+)\s*(ms|s)/i.exec(msg);
-        if (!m || !/rate limit/i.test(msg)) throw err;
-        const w = (m[2].toLowerCase() === 'ms' ? +m[1] : +m[1] * 1000) + 1500;
-        notify('Batas Groq tercapai, menunggu ' + Math.ceil(w / 1000) + ' detik...');
+    let lastErr;
+    for (let round = 0; round < 3; round++) {
+      const now = Date.now();
+      const ready = S.keys.filter(k => k.key && !(k.cool > now));
+      ready.sort((x, y) => (y.on ? 1 : 0) - (x.on ? 1 : 0) || (prov(x) === 'hf') - (prov(y) === 'hf'));
+      if (!ready.length) {
+        const next = Math.min(...S.keys.map(k => k.cool || 0));
+        const w = Math.min(Math.max(next - now, 2000), 70000);
+        notify('Semua API sedang penuh, menunggu ' + Math.ceil(w / 1000) + ' detik...');
         await sleep(w);
+        continue;
+      }
+      for (const k of ready) {
+        S.keys.forEach(x => { x.on = x === k ? 1 : 0; });
+        try {
+          return await origAi(...a);
+        } catch (err) {
+          lastErr = err;
+          const msg = String(err.message || err);
+          const m = /try again in ([\d.]+)\s*(ms|s)/i.exec(msg);
+          const w = m ? (m[2].toLowerCase() === 'ms' ? +m[1] : +m[1] * 1000) + 1500 : (isLimit(msg) ? 60000 : 600000);
+          k.cool = Date.now() + w;
+          save();
+          notify('API ' + prov(k).toUpperCase() + ' penuh/gagal, pindah ke API lain...');
+        }
       }
     }
-    return origAi(...a);
+    throw lastErr || new Error('Semua API gagal.');
   };
 
   const origMake = make;
