@@ -1,5 +1,5 @@
 /* gambar-patch.js - Joy Corp
-   Mesin gambar utama: Hugging Face (token hf_...). Cadangan: Pollinations (jeda 50 detik).
+   Mesin gambar: hanya Hugging Face (token hf_...). Pollinations dihapus.
    Gambar gagal tidak disimpan dan QC otomatis menolak produk. */
 (function () {
   const HF_MODELS = [
@@ -42,23 +42,6 @@
     throw new Error(last);
   }
 
-  let lastPoll = 0;
-  async function pollImage(prompt) {
-    const wait = 50000 - (Date.now() - lastPoll);
-    if (wait > 0) await sleep(wait);
-    lastPoll = Date.now();
-    const u = 'https://image.pollinations.ai/prompt/' + encodeURIComponent(prompt) +
-      '?width=1280&height=853&nologo=true&seed=' + (Date.now() % 90000);
-    const r = await fetch(u);
-    if (!r.ok) throw new Error('Pollinations ' + r.status);
-    const b = await r.blob();
-    if (!b.type.startsWith('image/') || b.size < 20000) throw new Error('Gambar tidak valid');
-    const bmp = await createImageBitmap(b);
-    const ratio = bmp.width / bmp.height;
-    if (Math.abs(ratio - 1.5) > 0.1) throw new Error('Gambar batas gratis (limit)');
-    return toData(b);
-  }
-
   const origMake = make;
   window.make = async function (p) {
     if (p.type !== 'foto') return origMake(p);
@@ -83,12 +66,12 @@
       try {
         img = await hfImage(prompt);
       } catch (e1) {
-        try { img = await pollImage(prompt); } catch (e2) {}
+        p.lastErr = String(e1.message || e1);
       }
       if (img) p.imgs.push(img); else fail++;
       ref();
     }
-    if (!p.imgs.length) throw new Error('Semua gambar gagal dibuat. Cek token Hugging Face di Settings lalu tekan Continue.');
+    if (!p.imgs.length) throw new Error('Semua gambar gagal dibuat (' + (p.lastErr || '') + '). Cek token Hugging Face dan izin Inference Providers, lalu tekan Continue.');
     if (fail) p.err = fail + ' gambar gagal dibuat dan tidak disimpan.';
   };
 
@@ -96,7 +79,7 @@
   window.localQualityCheck = function (p) {
     if (p.type === 'foto') {
       const total = (p.pr || []).length;
-      const ok = (p.imgs || []).filter(u => /^data:image/.test(u)).length;
+      const ok = (p.imgs || []).filter(u => /^data:image/.test(u) && !/pollinations/i.test(u)).length;
       if (!ok || ok < total) {
         return { ok: false, reason: `Image generation failed (${ok}/${total}). Do not sell.` };
       }
