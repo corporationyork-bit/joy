@@ -1791,6 +1791,9 @@
           if (!Array.isArray(S[k])) S[k] = [];
           S[k] = S[k].filter(x => x && typeof x === 'object');
         });
+        S.keys.forEach(k => {
+          if (prov(k) === 'groq') k.m = DEF.groq;
+        });
         const seen = new Set();
         S.products = S.products.filter(p => p.id && !seen.has(p.id) && seen.add(p.id));
         S.products.forEach(p => {
