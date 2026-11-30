@@ -42,6 +42,24 @@
     throw new Error(last);
   }
 
+  // Otomatis menunggu & mencoba ulang kalau kena batas Groq (rate limit)
+  const origAi = ai;
+  window.ai = async function (...a) {
+    for (let t = 0; t < 4; t++) {
+      try {
+        return await origAi(...a);
+      } catch (err) {
+        const msg = String(err.message || err);
+        const m = /try again in ([\d.]+)\s*(ms|s)/i.exec(msg);
+        if (!m || !/rate limit/i.test(msg)) throw err;
+        const w = (m[2].toLowerCase() === 'ms' ? +m[1] : +m[1] * 1000) + 1500;
+        notify('Batas Groq tercapai, menunggu ' + Math.ceil(w / 1000) + ' detik...');
+        await sleep(w);
+      }
+    }
+    return origAi(...a);
+  };
+
   const origMake = make;
   window.make = async function (p) {
     if (p.type !== 'foto') return origMake(p);
