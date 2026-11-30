@@ -1,0 +1,1917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JOY CORPORATION</title>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#0b1c3a">
+  <link rel="icon" href="./1000068638.webp">
+  <link rel="apple-touch-icon" href="./1000068638.webp">
+  <style>
+    :root {
+      --n: #0b1c3a;
+      --n2: #132c55;
+      --n3: #183666;
+      --l: #2a4574;
+      --o: #e67e22;
+      --t: #f4efe6;
+      --m: #9fb1cc;
+      --r: #ff8a80;
+      --g: #6fd39b;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+    }
+    body {
+      background: var(--n);
+      color: var(--t);
+      font: 14px/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      padding: 12px 12px 64px;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, b.h {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 700;
+    }
+    header {
+      padding: 16px 4px 10px;
+      border-bottom: 2px solid var(--o);
+      margin-bottom: 10px;
+    }
+    h1 {
+      font-size: 24px;
+      letter-spacing: 0.04em;
+    }
+    header p {
+      color: var(--m);
+      font-style: italic;
+      font-size: 12px;
+      margin-top: 2px;
+    }
+
+    #nav {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 6px 0;
+      position: sticky;
+      top: 0;
+      background: var(--n);
+      z-index: 5;
+      scrollbar-width: none;
+    }
+    #nav::-webkit-scrollbar {
+      display: none;
+    }
+    #nav button {
+      flex: 0 0 auto;
+      background: none;
+      border: 1px solid var(--l);
+      color: var(--m);
+      padding: 7px 13px;
+      border-radius: 20px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+    }
+    #nav button.on {
+      background: var(--o);
+      border-color: var(--o);
+      color: #fff;
+    }
+
+    section {
+      display: block;
+      padding: 10px 0;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    h2 {
+      font-size: 20px;
+      margin: 6px 0 10px;
+    }
+
+    .c {
+      background: var(--n2);
+      border: 1px solid var(--l);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 10px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .kpi {
+      background: linear-gradient(160deg, var(--n3), var(--n2));
+      border: 1px solid var(--l);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .kpi-val {
+      font: 700 22px Georgia, serif;
+      color: var(--o);
+    }
+    .kpi-val.mint {
+      color: var(--g);
+    }
+
+    .dash-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .dash-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .dash-bullet {
+      color: var(--o);
+      font-weight: 700;
+      line-height: 1.4;
+      flex: 0 0 auto;
+    }
+    .dash-bullet.mint {
+      color: var(--g);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: #0a1730;
+      border: 1px solid var(--l);
+      color: var(--t);
+      border-radius: 9px;
+      padding: 9px;
+      font: inherit;
+    }
+    button, a.btn-link {
+      background: var(--o);
+      color: #fff;
+      border: 0;
+      border-radius: 9px;
+      padding: 8px 12px;
+      font: 600 13px system-ui, sans-serif;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    button.g, a.btn-link.g {
+      background: none;
+      border: 1px solid var(--l);
+      color: var(--t);
+    }
+    button.d {
+      background: none;
+      border: 1px solid #7a3b3b;
+      color: var(--r);
+    }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--o);
+    }
+
+    .row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .row > input {
+      flex: 1 1 120px;
+    }
+    small, .mu {
+      color: var(--m);
+      font-size: 12px;
+    }
+    .er {
+      color: var(--r);
+      font-size: 12px;
+    }
+    .ok {
+      color: var(--g);
+      font-size: 12px;
+    }
+    .bar {
+      height: 8px;
+      background: #0a1730;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+    .bar i {
+      display: block;
+      height: 100%;
+      background: var(--o);
+      transition: width 0.35s ease;
+    }
+    .bar i.mint {
+      background: var(--g);
+    }
+    .tag {
+      display: inline-block;
+      border: 1px solid var(--o);
+      color: var(--o);
+      border-radius: 20px;
+      padding: 1px 9px;
+      font-size: 11px;
+      width: fit-content;
+    }
+    .tag.mint {
+      border-color: var(--g);
+      color: var(--g);
+    }
+    .img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 9px;
+      background: #0a1730;
+    }
+    .bub {
+      padding: 9px 11px;
+      border-radius: 12px;
+      max-width: 90%;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .u {
+      background: var(--o);
+      align-self: flex-end;
+    }
+    .a {
+      background: var(--n2);
+      border: 1px solid var(--l);
+    }
+    #chatlog {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+      min-height: 120px;
+    }
+    .price {
+      font: 700 20px Georgia, serif;
+      color: var(--o);
+    }
+    #modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 12, 28, 0.85);
+      overflow: auto;
+      padding: 12px;
+      z-index: 20;
+    }
+    #modal .c {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+    pre {
+      white-space: pre-wrap;
+      font: 12px/1.5 system-ui, sans-serif;
+      background: #0a1730;
+      padding: 9px;
+      border-radius: 9px;
+      max-height: 320px;
+      overflow: auto;
+    }
+    [contenteditable] {
+      border: 1px dashed var(--l);
+      border-radius: 9px;
+      padding: 9px;
+      min-height: 40px;
+    }
+    [contenteditable="false"] {
+      border-color: transparent;
+      padding: 0;
+      min-height: 0;
+    }
+    .sal {
+      font: 700 30px Georgia, serif;
+      color: var(--g);
+    }
+    .dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      padding: 0;
+      background: #33405a;
+      border: 1px solid var(--l);
+    }
+    .dot.lit {
+      background: var(--g);
+      border-color: var(--g);
+      box-shadow: 0 0 8px var(--g);
+    }
+    .c.off > *:not(.hd) {
+      display: none;
+    }
+    #login {
+      position: fixed;
+      inset: 0;
+      background: var(--n);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    #login .c {
+      width: 100%;
+      max-width: 380px;
+    }
+    #mic.hot {
+      background: var(--o);
+      border-color: var(--o);
+    }
+    #toast {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--n2);
+      border: 1px solid var(--o);
+      color: var(--t);
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      z-index: 60;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    }
+  </style>
+</head>
+<body>
+  <div id="login" hidden>
+    <form class="c" onsubmit="doLogin(event)">
+      <h2>JOY CORPORATION</h2>
+      <small>Enter your PIN to access the agency workspace.</small>
+      <input id="lp" type="password" inputmode="numeric" maxlength="12" placeholder="PIN" autocomplete="off">
+      <div id="le2" class="er"></div>
+      <div class="row">
+        <button>Sign In</button>
+        <button type="button" class="g" onclick="forgot()">Forgot PIN?</button>
+      </div>
+    </form>
+  </div>
+
+  <header>
+    <h1>JOY CORPORATION</h1>
+    <p>"We exist because of you Ade — High-value digital products that solve real needs and empower buyer goals."</p>
+  </header>
+
+  <nav id="nav" aria-label="Main navigation"></nav>
+
+  <main>
+    <section id="v-gate" hidden>
+      <h2>Owner Area</h2>
+      <form class="c" onsubmit="unlock(event)">
+        <small>Enter the owner PIN to open Assets &amp; Settings.</small>
+        <input id="gp" type="password" inputmode="numeric" maxlength="12" placeholder="PIN" autocomplete="off">
+        <div id="ge" class="er"></div>
+        <div class="row"><button>Unlock</button></div>
+      </form>
+    </section>
+
+    <section id="v-dash">
+      <h2>Agency Dashboard</h2>
+      <div class="kpi-grid" id="dash-kpis"></div>
+
+      <div class="c">
+        <span class="tag">Agency Ecosystem &amp; Buyer Value</span>
+        <b class="h" id="ds-title" contenteditable="false"></b>
+        <div id="ds-body" class="dash-list" contenteditable="false"></div>
+        <small class="mu" id="ds-note">Enable Edit Dashboard in Settings to edit this section.</small>
+      </div>
+
+      <div class="c">
+        <b class="h">Agency Milestones</b>
+        <div id="dash-milestones" class="dash-list"></div>
+      </div>
+
+      <div class="grid">
+        <div class="c">
+          <b class="h">Division Status &amp; Token Efficiency</b>
+          <div id="dash-div" class="dash-list"></div>
+        </div>
+        <div class="c">
+          <b class="h">Latest Ready-to-Sell Products</b>
+          <div id="dash-recent" class="dash-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="v-chat" hidden>
+      <h2>Market Research Chat</h2>
+      <div id="chatlog"></div>
+      <form class="row" id="cf" onsubmit="send(event)">
+        <input id="ci" placeholder="Ask about buyer needs, niches, or pricing (English or Indonesian)..." autocomplete="off">
+        <button type="button" id="mic" class="g" onclick="mic()" aria-label="Speak">🎤</button>
+        <button>Send</button>
+      </form>
+      <div class="row" style="margin-top:8px">
+        <button class="g" onclick="S.chat=[];save();rChat()">Clear Chat</button>
+        <button class="g" id="vt" onclick="S.voice=!S.voice;if(!S.voice)speechSynthesis?.cancel();save();rChat()"></button>
+      </div>
+      <div id="che" class="er"></div>
+    </section>
+
+    <section id="v-prod" hidden>
+      <h2>Production</h2>
+      <div class="c">
+        <b class="h">Token-Saving Auto Production</b>
+        <small id="today"></small>
+        <div class="row">
+          <button onclick="autoOne(false)">Auto Produce (Unique Daily Type)</button>
+        </div>
+      </div>
+      <form class="c" onsubmit="req(event)">
+        <b class="h">New Product Request</b>
+        <input id="rt" placeholder="Buyer goal / product topic (English recommended)" required>
+        <div class="row">
+          <select id="rk" style="flex:1 1 140px"></select>
+          <input id="rq" type="number" min="1" max="12" value="4" style="flex:0 1 80px" aria-label="Qty">
+        </div>
+        <small>Manual requests may repeat any product type; daily Auto Production always picks a different type.</small>
+        <button>Start Request</button>
+      </form>
+      <div id="plist"></div>
+    </section>
+
+    <section id="v-pub" hidden>
+      <h2>Public Catalog</h2>
+      <input id="ps" type="search" placeholder="Search products or buyer goals..." oninput="rPub()">
+      <div class="row" id="pt" style="margin:8px 0"></div>
+      <div id="pl" class="grid"></div>
+    </section>
+
+    <section id="v-ord" hidden>
+      <h2>Orders</h2>
+      <form class="c" onsubmit="addOrd(event)">
+        <b class="h">Record Sale</b>
+        <select id="op" required></select>
+        <div class="row">
+          <input id="oa" type="number" step="0.01" min="0.01" placeholder="Amount (USD)" required>
+          <button>Record</button>
+        </div>
+      </form>
+      <div class="c"><b class="h">Top-Selling Products</b><div id="best"></div></div>
+      <div id="ol"></div>
+    </section>
+
+    <section id="v-profil" hidden>
+      <h2>Profile</h2>
+      <div class="c"><b class="h">Background</b><div id="pf-bg" contenteditable="false"></div></div>
+      <div class="c"><b class="h">Vision</b><div id="pf-vis" contenteditable="false"></div></div>
+      <div class="c"><b class="h">Mission</b><div id="pf-mis" contenteditable="false"></div></div>
+      <div class="c"><b class="h">Founder</b><div id="pf-fo" contenteditable="false"></div></div>
+      <small>To edit text, turn on Edit Profile in Settings.</small>
+    </section>
+
+    <section id="v-asset" hidden>
+      <h2>Assets</h2>
+      <div id="al" class="grid"></div>
+    </section>
+
+    <section id="v-atur" hidden>
+      <h2>Settings</h2>
+
+      <div class="c"><b class="h">Sales Balance</b><span class="sal" id="sal"></span></div>
+
+      <form class="c" onsubmit="chPin(event)">
+        <b class="h">Change PIN</b>
+        <input id="p0" type="password" inputmode="numeric" placeholder="Current PIN" required>
+        <input id="p1" type="password" inputmode="numeric" placeholder="New PIN (min. 4 digits)" required>
+        <input id="p2" type="password" inputmode="numeric" placeholder="Confirm new PIN" required>
+        <div id="pe" class="er"></div>
+        <button>Save PIN</button>
+      </form>
+
+      <div class="c">
+        <b class="h">Auto-Lock</b>
+        <div class="row">
+          <input id="lk" type="number" min="1" max="120" style="flex:0 1 90px" aria-label="Minutes">
+          <span>minutes idle before requiring PIN again</span>
+        </div>
+        <button onclick="saveLock()">Save</button>
+        <div id="le" class="ok"></div>
+      </div>
+
+      <div class="c">
+        <b class="h">API Keys (Gemini / Groq / Hugging Face)</b>
+        <input id="kn" placeholder="Key name">
+        <input id="ak" type="password" placeholder="API key" autocomplete="off">
+        <button onclick="addKey()">Add Key</button>
+        <div id="kl"></div>
+        <button class="g" onclick="saveModel()">Save Model</button>
+        <div id="ae" class="ok"></div>
+      </div>
+
+      <div class="c">
+        <b class="h">Modes</b>
+        <div class="row">
+          <button class="g" id="tpf" onclick="tgl('pfEdit')"></button>
+          <button class="g" id="tds" onclick="tgl('dsEdit')"></button>
+          <button class="g" id="tdc" onclick="tgl('delCat')"></button>
+        </div>
+        <button class="d" onclick="clrOrd()">Clear Order History</button>
+      </div>
+
+      <div class="c">
+        <b class="h">Device Storage</b>
+        <small id="stg"></small>
+        <div class="row">
+          <button onclick="backup()">Export to Device (.json)</button>
+          <button class="g" onclick="$('#bf').click()">Restore</button>
+        </div>
+        <input id="bf" type="file" accept=".json" hidden onchange="restore(this)">
+        <small>Backups do not include API keys or tokens.</small>
+      </div>
+
+      <div class="c">
+        <b class="h">Auto-System</b>
+        <small id="sys"></small>
+        <button class="g" onclick="optimize(1)">Optimize Now</button>
+      </div>
+
+      <div class="c">
+        <b class="h">Photo Product SOP (PNG, JPG)</b>
+        <textarea id="sf" rows="5"></textarea>
+      </div>
+
+      <div class="c">
+        <b class="h">Digital Product SOP (Markdown / PDF / Kit)</b>
+        <textarea id="sd" rows="5"></textarea>
+        <button onclick="saveSop()">Save SOP</button>
+      </div>
+
+      <div class="c">
+        <b class="h">Marketplace Connections</b>
+        <div id="mkl"></div>
+        <input id="mn" placeholder="New marketplace name">
+        <button class="g" onclick="addMk()">Add Marketplace</button>
+        <button onclick="saveMk()">Save Connections</button>
+        <div id="me" class="ok"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="modal" hidden></div>
+  <div id="toast" hidden></div>
+
+  <script>
+    const $ = s => document.querySelector(s);
+    const H = 'b7a041c6c3f88ec2ca982149b84e218c7604bd61801a989d682a26a89039da20';
+    const K = 'joy_v3';
+    const T = {
+      foto: 'Premium Photos',
+      template: 'Template Pack',
+      ebook: 'Ebook',
+      software: 'Software & Tools'
+    };
+    const ST = ['Research & Pricing', 'Production', 'QC', 'Assets'];
+    const SF = 'Photos: sharp, clean lighting, no real people faces, no brands, logos, or text. English titles & keywords, mark AI-assisted content on upload.';
+    const SD = 'Digital products: real buyer solutions, clear structure, no empty placeholders, concise buyer-benefit description, QC score min 7/10.';
+
+    const DS_DEFAULT = {
+      title: 'Building a Digital Business Empire from Real Solutions',
+      points: [
+        'Solve genuine buyer problems so outcomes are faster and more focused.',
+        'Empower buyer goals through ready-to-use stock photos, template packs, ebooks, and software tools.',
+        'Keep agency operations lightweight and AI token-efficient across divisions.'
+      ]
+    };
+
+    const SEED_PRODUCTS = [
+      {
+        id: 'seed-tmpl-1',
+        type: 'template',
+        title: 'SaaS Launch & Pricing Clarity Kit',
+        qty: 5,
+        auto: 0,
+        st: 4,
+        status: 'approved',
+        date: new Date().toISOString().slice(0, 10),
+        price: 19.0,
+        why: 'Helps founders structure pricing tiers and launch pages that buyers understand effortlessly.',
+        research: '- Early-stage founders look for clear pricing structures without feature overload.\n- Market gap: templates focused on conversion clarity and user outcomes.',
+        desc: 'Ready-to-use pricing and launch templates built to help founders clarify value fast and convert trial users into paying customers.',
+        content: '# SaaS Launch & Pricing Clarity Kit\n\n## 1. Value Proposition Matrix\nFocus on tangible buyer outcomes within the first 7 days.\n\n## 2. Three-Tier Pricing Blueprint\n- Starter: fast validation\n- Growth: time-saving team workflows\n- Scale: automated operations',
+        qc: { s: 9, t: 'Complete structure, practical, and directly addresses buyer goals.' },
+        url: 'https://gumroad.com'
+      },
+      {
+        id: 'seed-foto-1',
+        type: 'foto',
+        title: 'Minimalist Workspace & Warm Morning Light Set',
+        qty: 4,
+        auto: 1,
+        st: 4,
+        status: 'uploaded',
+        market: 'Adobe Stock',
+        date: new Date().toISOString().slice(0, 10),
+        price: 12.0,
+        why: 'Clean, distraction-free visuals for content creators, presentations, and landing pages.',
+        research: '- High demand for clean editorial backgrounds.\n- Free of text/logos so they fit commercial layouts safely.',
+        desc: 'Clean minimalist workspace visuals with warm natural lighting designed for creators and brands needing distraction-free backgrounds.',
+        pr: [
+          'minimalist wooden desk with notebook and ceramic mug in warm morning sunlight, clean composition',
+          'overhead flatlay of planner, fountain pen, and warm coffee on linen table, soft shadows'
+        ],
+        imgs: [
+          'https://placehold.co/600x400/132c55/f4efe6?text=JOY+CORP+%7C+Workspace+Set',
+          'https://placehold.co/600x400/0b1c3a/e67e22?text=Minimal+Editorial+Photo'
+        ],
+        kw: ['minimalist workspace', 'morning light', 'flatlay', 'clean desk', 'editorial background'],
+        qc: { s: 8.5, t: 'Clean composition, meets SOP with no text or branding.' },
+        url: 'https://contributor.stock.adobe.com/'
+      }
+    ];
+
+    const SEED_ORDERS = [
+      { id: 'ord-1', title: 'SaaS Launch & Pricing Clarity Kit', amt: 19.0, date: new Date().toISOString().slice(0, 10) }
+    ];
+
+    const D = {
+      products: [],
+      orders: [],
+      saldo: 0,
+      pin: '',
+      key: '',
+      model: 'gemini-2.0-flash',
+      mk: {
+        gumroad: { url: 'https://gumroad.com/products/new', token: '', api: '' },
+        adobe: { url: 'https://contributor.stock.adobe.com/', token: '', api: '' },
+        shutterstock: { url: 'https://submit.shutterstock.com/', token: '', api: '' },
+        etsy: { url: 'https://www.etsy.com/sell', token: '', api: '' },
+        lemonsqueezy: { url: 'https://app.lemonsqueezy.com/', token: '', api: '' }
+      },
+      chat: [],
+      auto: '',
+      pf: {},
+      ds: {},
+      sf: SF,
+      sd: SD,
+      lock: 15,
+      keys: [],
+      dots: {},
+      pfEdit: false,
+      dsEdit: false,
+      delCat: false,
+      voice: false,
+      errs: [],
+      opt: '',
+      seeded: false
+    };
+
+    let S = { ...D };
+    let toastTimer = null;
+
+    function notify(msg, isErr = false) {
+      const el = $('#toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.style.borderColor = isErr ? 'var(--r)' : 'var(--o)';
+      el.style.color = isErr ? 'var(--r)' : 'var(--t)';
+      el.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.hidden = true; }, 3200);
+    }
+
+    const DB = new Promise(resolve => {
+      try {
+        const q = indexedDB.open('joy_corp_db', 1);
+        q.onupgradeneeded = () => q.result.createObjectStore('s');
+        q.onsuccess = () => resolve(q.result);
+        q.onerror = () => resolve(null);
+      } catch (err) {
+        resolve(null);
+      }
+    });
+
+    const idbGet = async () => {
+      const d = await DB;
+      if (!d) return null;
+      return new Promise(resolve => {
+        try {
+          const q = d.transaction('s').objectStore('s').get('S');
+          q.onsuccess = () => resolve(q.result || null);
+          q.onerror = () => resolve(null);
+        } catch (err) {
+          resolve(null);
+        }
+      });
+    };
+
+    const save = async () => {
+      const d = await DB;
+      try {
+        if (d) {
+          d.transaction('s', 'readwrite').objectStore('s').put(S, 'S');
+        } else {
+          localStorage.setItem(K, JSON.stringify(S));
+        }
+      } catch (err) {
+        notify('Storage is full. Use Export to Device (.json) in Settings.', true);
+      }
+    };
+
+    const e = s => String(s ?? '').replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+    const today = () => new Date().toISOString().slice(0, 10);
+    const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const sha = async t => {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('joy-corp:' + t));
+      return [...new Uint8Array(buf)].map(x => x.toString(16).padStart(2, '0')).join('');
+    };
+
+    let tab = 'dash', want = 'dash', U = false, L = false;
+    const TABS = [
+      ['dash', 'Dashboard'],
+      ['chat', 'Chat'],
+      ['prod', 'Production'],
+      ['pub', 'Catalog'],
+      ['ord', 'Orders'],
+      ['profil', 'Profile'],
+      ['asset', 'Assets'],
+      ['atur', 'Settings']
+    ];
+
+    $('#nav').innerHTML = TABS.map(t => `<button data-t="${t[0]}" onclick="go('${t[0]}')">${t[1]}</button>`).join('');
+
+    function persistTab(t) {
+      try {
+        sessionStorage.setItem('joy_tab', t);
+        localStorage.setItem('joy_tab', t);
+      } catch (err) {}
+    }
+
+    function readSavedTab() {
+      try {
+        return sessionStorage.getItem('joy_tab') || localStorage.getItem('joy_tab') || 'dash';
+      } catch (err) {
+        return 'dash';
+      }
+    }
+
+    function go(t) {
+      if (!TABS.some(x => x[0] === t)) t = 'dash';
+      want = t;
+      persistTab(t);
+      const isOwnerTab = t === 'asset' || t === 'atur';
+      if (isOwnerTab) {
+        U = false;
+        tab = 'gate';
+      } else {
+        tab = t;
+      }
+      document.querySelectorAll('main > section').forEach(s => { s.hidden = s.id !== 'v-' + tab; });
+      document.querySelectorAll('#nav button').forEach(b => { b.classList.toggle('on', b.dataset.t === t); });
+      const navBtn = document.querySelector(`#nav button[data-t="${t}"]`);
+      navBtn?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      ({
+        dash: rDash,
+        chat: rChat,
+        prod: rProd,
+        pub: rPub,
+        ord: rOrd,
+        profil: rProf,
+        asset: rAsset,
+        atur: rAtur
+      })[tab]?.();
+      scrollTo(0, 0);
+    }
+
+    async function unlock(ev) {
+      ev.preventDefault();
+      if (await sha($('#gp').value.trim()) === (S.pin || H)) {
+        U = true;
+        $('#gp').value = '';
+        $('#ge').textContent = '';
+        const target = want;
+        tab = target;
+        document.querySelectorAll('main > section').forEach(s => { s.hidden = s.id !== 'v-' + tab; });
+        ({
+          asset: rAsset,
+          atur: rAtur
+        })[tab]?.();
+        scrollTo(0, 0);
+      } else {
+        $('#ge').textContent = 'Incorrect PIN. Please try again.';
+      }
+    }
+
+    function forgot() {
+      S.pin = '';
+      save();
+      $('#le2').className = 'ok';
+      $('#le2').textContent = 'PIN reset to default PIN.';
+    }
+
+    let idle = Date.now(), la = 0;
+    ['click', 'keydown', 'touchstart', 'scroll'].forEach(v => addEventListener(v, () => {
+      const n = Date.now();
+      if (L && n - la > 5000) {
+        la = n;
+        try { localStorage.setItem('joy_act', String(n)); } catch (err) {}
+      }
+      idle = n;
+    }, { passive: true }));
+
+    function autoLock() {
+      if (L && Date.now() - idle > (+S.lock || 15) * 60000) {
+        U = false;
+        $('#modal').hidden = true;
+        setLogin(false);
+      }
+    }
+    setInterval(autoLock, 15000);
+    document.addEventListener('visibilitychange', autoLock);
+
+    function setLogin(v) {
+      L = v;
+      $('#login').hidden = v;
+      try {
+        sessionStorage.setItem('joy_L', v ? '1' : '');
+        localStorage.setItem('joy_L', v ? '1' : '');
+        if (v) localStorage.setItem('joy_act', String(Date.now()));
+      } catch (err) {}
+    }
+
+    async function doLogin(ev) {
+      ev.preventDefault();
+      if (await sha($('#lp').value.trim()) === (S.pin || H)) {
+        $('#lp').value = '';
+        $('#le2').textContent = '';
+        setLogin(true);
+        idle = Date.now();
+        go(want);
+      } else {
+        $('#le2').className = 'er';
+        $('#le2').textContent = 'Incorrect PIN. Please try again.';
+      }
+    }
+
+    // Horizontal swipe to switch modules
+    let swX = 0, swY = 0, swTarget = null;
+    addEventListener('touchstart', ev => {
+      if (ev.touches.length !== 1) return;
+      swTarget = ev.target;
+      swX = ev.touches[0].clientX;
+      swY = ev.touches[0].clientY;
+    }, { passive: true });
+
+    addEventListener('touchend', ev => {
+      if (!ev.changedTouches.length || !swTarget) return;
+      if (!$('#modal').hidden || !$('#login').hidden) return;
+      if (swTarget.closest('input, textarea, select, [contenteditable="true"], #nav, pre, table')) return;
+
+      const dx = ev.changedTouches[0].clientX - swX;
+      const dy = ev.changedTouches[0].clientY - swY;
+      swTarget = null;
+
+      if (Math.abs(dx) > 75 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+        const idx = TABS.findIndex(t => t[0] === want);
+        if (idx === -1) return;
+        const nextIdx = dx < 0
+          ? (idx + 1) % TABS.length
+          : (idx - 1 + TABS.length) % TABS.length;
+        go(TABS[nextIdx][0]);
+      }
+    }, { passive: true });
+
+    const DEF = {
+      gem: 'gemini-2.0-flash',
+      groq: 'llama-3.3-70b-versatile',
+      hf: 'meta-llama/Llama-3.3-70B-Instruct'
+    };
+    const act = () => S.keys.find(k => k.on) || S.keys[0] || null;
+    const prov = k => !k ? 'gem' : k.key.startsWith('gsk_') ? 'groq' : k.key.startsWith('hf_') ? 'hf' : 'gem';
+    const keyOf = () => (act() || {}).key || '';
+
+    async function ai(p, sys, maxTok = 1800) {
+      const K = act();
+      if (!K || !K.key) throw new Error('Add an API key in Settings first.');
+      const c = typeof p === 'string' ? [{ role: 'user', parts: [{ text: p }] }] : p;
+      const sy = sys || 'You are a concise digital-product strategist focused on real buyer outcomes.';
+      const pv = prov(K), md = (K.m && K.m.trim()) || DEF[pv];
+
+      if (pv === 'gem') {
+        const r = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(md)}:generateContent?key=${encodeURIComponent(K.key)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: sy }] },
+              contents: c,
+              generationConfig: { maxOutputTokens: maxTok, temperature: 0.5 }
+            })
+          }
+        );
+        const j = await r.json();
+        if (!r.ok) throw new Error(j.error?.message || 'AI request failed');
+        return j.candidates?.[0]?.content?.parts?.map(x => x.text).join('') || '';
+      }
+
+      const u = pv === 'groq'
+        ? 'https://api.groq.com/openai/v1/chat/completions'
+        : 'https://router.huggingface.co/v1/chat/completions';
+      const r = await fetch(u, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer ' + K.key
+        },
+        body: JSON.stringify({
+          model: md,
+          max_tokens: maxTok,
+          temperature: 0.5,
+          messages: [
+            { role: 'system', content: sy },
+            ...c.map(m => ({ role: m.role === 'model' ? 'assistant' : 'user', content: m.parts[0].text }))
+          ]
+        })
+      });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error?.message || j.error || 'AI request failed');
+      return j.choices?.[0]?.message?.content || '';
+    }
+
+    function parseJsonSafe(t) {
+      try {
+        const m = String(t || '').match(/\{[\s\S]*\}/);
+        return JSON.parse(m ? m[0] : '{}');
+      } catch (err) {
+        return {};
+      }
+    }
+    const flat = v => Array.isArray(v) ? v.map(x => '- ' + x).join('\n') : String(v ?? '');
+
+    function bulletRow(text, mint = false) {
+      return `<div class="dash-item"><span class="dash-bullet ${mint ? 'mint' : ''}">•</span><span>${text}</span></div>`;
+    }
+
+    function computeAgencyStats() {
+      const pub = S.products.filter(p => p.status === 'approved' || p.status === 'uploaded');
+      const qcScores = S.products.map(p => +p.qc?.s).filter(n => !Number.isNaN(n) && n > 0);
+      const avgQc = qcScores.length ? qcScores.reduce((a, b) => a + b, 0) / qcScores.length : 8.0;
+      const repPoints = Math.min(100, Math.round(pub.length * 14 + S.orders.length * 12 + avgQc * 4));
+      let level = 'Starter Agency';
+      if (repPoints >= 75) level = 'Global Growth Partner';
+      else if (repPoints >= 45) level = 'Trusted Solution Studio';
+      else if (repPoints >= 20) level = 'Rising Digital Builder';
+      return { pubCount: pub.length, avgQc, repPoints, level };
+    }
+
+    function rDash() {
+      const st = computeAgencyStats();
+      const totalSal = +S.saldo || 0;
+
+      $('#dash-kpis').innerHTML = `
+        <div class="kpi">
+          <small>Sales Balance</small>
+          <span class="kpi-val mint">$${totalSal.toFixed(2)}</span>
+          ${bulletRow(`${S.orders.length} recorded orders`, true)}
+        </div>
+        <div class="kpi">
+          <small>Ready-to-Sell Products</small>
+          <span class="kpi-val">${st.pubCount}</span>
+          ${bulletRow(`of ${S.products.length} total products`)}
+        </div>
+        <div class="kpi">
+          <small>Agency Reputation</small>
+          <span class="kpi-val mint">${st.repPoints}/100</span>
+          ${bulletRow(`<span class="tag mint">${e(st.level)}</span>`, true)}
+        </div>
+        <div class="kpi">
+          <small>Average QC Score</small>
+          <span class="kpi-val">${st.avgQc.toFixed(1)}/10</span>
+          ${bulletRow('Buyer-first quality')}
+        </div>
+      `;
+
+      const dsTitle = $('#ds-title');
+      const dsBody = $('#ds-body');
+      const dsNote = $('#ds-note');
+      dsTitle.textContent = S.ds?.title || DS_DEFAULT.title;
+      dsTitle.contentEditable = S.dsEdit ? 'true' : 'false';
+      dsTitle.onblur = () => {
+        S.ds = S.ds || {};
+        S.ds.title = dsTitle.textContent.trim() || DS_DEFAULT.title;
+        save();
+      };
+
+      const pts = Array.isArray(S.ds?.points) && S.ds.points.length ? S.ds.points : DS_DEFAULT.points;
+      if (S.dsEdit) {
+        dsBody.innerHTML = pts.map(p => `• ${e(p)}`).join('\n');
+        dsBody.style.whiteSpace = 'pre-line';
+        dsNote.textContent = 'Edit Dashboard mode active: edit the title or bullet lines above, then tap outside to save.';
+      } else {
+        dsBody.style.whiteSpace = '';
+        dsBody.innerHTML = pts.map(p => bulletRow(e(p.replace(/^•\s*/, '')))).join('');
+        dsNote.textContent = 'Enable Edit Dashboard in Settings to edit this section.';
+      }
+      dsBody.contentEditable = S.dsEdit ? 'true' : 'false';
+      dsBody.onblur = () => {
+        if (!S.dsEdit) return;
+        const lines = dsBody.innerText
+          .split(/\r?\n/)
+          .map(x => x.replace(/^[•\-*]\s*/, '').trim())
+          .filter(Boolean);
+        S.ds = S.ds || {};
+        S.ds.points = lines.length ? lines : [...DS_DEFAULT.points];
+        save();
+        rDash();
+      };
+
+      const milestones = [
+        { label: `Initial Revenue Target ($100 USD): $${totalSal.toFixed(2)} / $100.00`, pct: Math.min(100, Math.round((totalSal / 100) * 100)) },
+        { label: `Buyer Solution Catalog: ${st.pubCount} / 5 ready-to-sell products`, pct: Math.min(100, Math.round((st.pubCount / 5) * 100)) },
+        { label: `Agency Reputation Index: ${st.repPoints} / 100 pts (${st.level})`, pct: st.repPoints }
+      ];
+
+      $('#dash-milestones').innerHTML = milestones.map(m => `
+        <div>
+          ${bulletRow(`<b>${e(m.label)}</b>${m.pct >= 100 ? ' <span class="tag mint">Completed</span>' : ''}`, m.pct >= 100)}
+          <div class="bar" style="margin-top:4px"><i class="${m.pct >= 100 ? 'mint' : ''}" style="width:${m.pct}%"></i></div>
+        </div>
+      `).join('');
+
+      const activeKey = act();
+      const provName = activeKey ? prov(activeKey).toUpperCase() : 'Not set';
+      const inProg = S.products.filter(p => p.status === 'proses').length;
+      $('#dash-div').innerHTML = [
+        bulletRow(`Active AI Provider: <b>${e(provName)}</b> (${activeKey ? e((activeKey.m || DEF[prov(activeKey)])) : 'set in Settings'})`),
+        bulletRow(`Active production queue: <b>${inProg}</b> items`),
+        bulletRow('Token-saving mode: combined research &amp; pricing + local QA check', true)
+      ].join('');
+
+      const pub = S.products.filter(p => p.status === 'approved' || p.status === 'uploaded').slice(0, 3);
+      $('#dash-recent').innerHTML = pub.length
+        ? pub.map(p => bulletRow(`<b>${e(p.title)}</b> — <span class="price" style="font-size:14px">$${(+p.price).toFixed(2)}</span> <small>(${e(T[p.type] || p.type)})</small>`)).join('')
+        : bulletRow('No published products yet. Approve items in Assets.');
+    }
+
+    function rChat() {
+      $('#vt').textContent = 'Voice reply: ' + (S.voice ? 'ON' : 'OFF');
+      $('#chatlog').innerHTML = S.chat.length
+        ? S.chat.map(m => `<div class="bub ${m.role === 'user' ? 'u' : 'a'}">${e(m.parts[0].text)}</div>`).join('')
+        : '<p class="mu">Ask about real buyer problems, high-value product ideas, or pricing strategy (English or Indonesian).</p>';
+    }
+
+    async function send(ev) {
+      ev.preventDefault();
+      const v = $('#ci').value.trim();
+      if (!v) return;
+      $('#ci').value = '';
+      $('#che').textContent = '';
+      S.chat.push({ role: 'user', parts: [{ text: v }] });
+      rChat();
+      try {
+        const c = S.chat.slice(-6);
+        while (c[0] && c[0].role !== 'user') c.shift();
+        const a = await ai(
+          c,
+          'You are the market research analyst and assistant for JOY CORPORATION. Focus on real buyer problems, buyer goals, and high-value digital products. Reply concisely in the same language the user uses (English or Indonesian, matching their message).',
+          900
+        );
+        S.chat.push({ role: 'model', parts: [{ text: a }] });
+        say(a);
+      } catch (err) {
+        $('#che').textContent = err.message;
+        S.chat.pop();
+      }
+      save();
+      rChat();
+    }
+
+    const PF = {
+      bg: 'JOY CORPORATION is a solution-driven digital business agency combining cross-division automation with high-value digital products for global buyers.',
+      vis: 'To become a trusted digital product agency that helps buyers achieve their goals faster and with greater clarity.',
+      mis: 'Create work that solves real buyer needs, uphold strict quality checks before release, set fair value-based pricing, and operate lean with token efficiency.',
+      fo: 'Built with entrepreneurial drive to grow a sustainable digital business ecosystem.'
+    };
+
+    function rProf() {
+      for (const k in PF) {
+        const el = $('#pf-' + k);
+        el.textContent = S.pf[k] || PF[k];
+        el.contentEditable = S.pfEdit ? 'true' : 'false';
+        el.onblur = () => {
+          S.pf[k] = el.textContent.trim();
+          save();
+        };
+      }
+    }
+
+    $('#rk').innerHTML = Object.entries(T).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+    const newP = (type, title, qty, auto) => ({
+      id: uid(),
+      type,
+      title,
+      qty: Math.min(12, Math.max(1, +qty || 4)),
+      auto: auto ? 1 : 0,
+      st: 0,
+      status: 'proses',
+      date: today(),
+      price: 0,
+      busy: 0
+    });
+
+    function req(ev) {
+      ev.preventDefault();
+      const p = newP($('#rk').value, $('#rt').value.trim(), +$('#rq').value || 4, 0);
+      S.products.unshift(p);
+      $('#rt').value = '';
+      save();
+      rProd();
+      run(p.id);
+    }
+
+    function getUsedAutoTypesToday() {
+      return [...new Set(
+        S.products
+          .filter(p => p.auto && p.date === today())
+          .map(p => p.type)
+      )];
+    }
+
+    function autoOne(silent = false) {
+      if (!keyOf()) {
+        if (!silent) notify('Add an API key in Settings to run AI production.', true);
+        return;
+      }
+      const done = getUsedAutoTypesToday();
+      const t = Object.keys(T).find(k => !done.includes(k));
+      if (!t) {
+        if (!silent) notify('All 4 unique product types for today have already been auto-produced.');
+        return;
+      }
+      const p = newP(t, '', 4, 1);
+      S.products.unshift(p);
+      save();
+      if (!silent) go('prod');
+      rProd();
+      run(p.id);
+    }
+
+    function rProd() {
+      const done = getUsedAutoTypesToday().map(k => T[k]);
+      const rem = Object.keys(T).length - done.length;
+      $('#today').textContent =
+        `Today's auto types (${done.length}/${Object.keys(T).length}): ` +
+        (done.length ? done.join(', ') : 'none yet') +
+        ` · ${rem} unique type(s) remaining today (requests can repeat types).`;
+      const l = S.products.filter(p => p.status === 'proses');
+      $('#plist').innerHTML = l.length
+        ? l.map(p => `
+            <div class="c">
+              <b class="h">${e(p.title || 'Structuring buyer solution...')}</b>
+              <small>${e(T[p.type])} · qty ${p.qty} · ${p.auto ? 'auto (unique daily type)' : 'request'}</small>
+              <div class="bar"><i style="width:${((p.st + (p.busy ? 0.5 : 0)) / 4) * 100}%"></i></div>
+              <small>Stage: ${e(ST[Math.min(p.st, 3)])}${p.busy ? ' (running)' : ' · ready to resume'}</small>
+              ${p.err ? `<div class="er">${e(p.err)}</div>` : ''}
+              <div class="row">
+                ${p.busy ? '' : `<button onclick="run('${p.id}')">Continue</button>`}
+                <button class="d" onclick="rm('${p.id}')">Delete</button>
+              </div>
+            </div>
+          `).join('')
+        : '<p class="mu">No active production items in queue.</p>';
+    }
+
+    const ref = () => {
+      save();
+      if (tab === 'dash') rDash();
+      if (tab === 'prod') rProd();
+      if (tab === 'asset') rAsset();
+    };
+
+    function localQualityCheck(p) {
+      const txt = p.type === 'foto' ? (p.pr || []).join(' ') : (p.content || '');
+      const hasPlaceholder = /\b(lorem ipsum|todo|placeholder|insert here)\b/i.test(txt);
+      if (hasPlaceholder) return { ok: false, reason: 'Placeholder text detected.' };
+      if (txt.trim().length < 40) return { ok: false, reason: 'Content is too short.' };
+      return { ok: true, reason: 'Passed local structure check.' };
+    }
+
+    async function run(id) {
+      const p = S.products.find(x => x.id === id);
+      if (!p || p.busy) return;
+      p.busy = 1;
+      p.err = '';
+      ref();
+      try {
+        if (p.st < 1) {
+          const existing = S.products.map(x => x.title).filter(Boolean).slice(0, 10).join('; ');
+          const raw = await ai(
+            `Create 1 high-value "${T[p.type]}" concept for global buyers that solves a real problem and helps them achieve a clear goal. ${p.title ? 'Topic: ' + p.title : 'Avoid: ' + existing}. Reply JSON only: {"title":"concise English title","research":"3 bullet points: buyer pain, goal achieved, market edge","price":14.99,"why":"1 short sentence on pricing value"}`,
+            'You are a pragmatic product strategist.',
+            700
+          );
+          const j = parseJsonSafe(raw);
+          p.title = String(p.title || j.title || 'Practical Buyer Solution Kit').slice(0, 80);
+          p.research = flat(j.research) || '- Solves practical buyer needs with a clear workflow.';
+          p.price = Math.max(3, Math.min(199, +j.price || 14.99));
+          p.why = String(j.why || 'Price reflects practical buyer value and time saved.');
+          p.st = 1;
+          ref();
+        }
+
+        if (p.st < 2) {
+          await make(p);
+          p.st = 2;
+          ref();
+        }
+
+        if (p.st < 3) {
+          const loc = localQualityCheck(p);
+          const sample = p.type === 'foto'
+            ? `Prompts: ${(p.pr || []).slice(0, 4).join(' | ')}`
+            : `Excerpt:\n${(p.content || '').slice(0, 1800)}`;
+          const qRaw = await ai(
+            `Evaluate buyer usefulness & readiness for "${p.title}" (${T[p.type]}). Local check: ${loc.reason}.\n${sample}\nReply JSON only: {"score":8.5,"issues":"concise feedback in English"}`,
+            'You are a concise QA reviewer.',
+            350
+          );
+          const q = parseJsonSafe(qRaw);
+          const score = Math.max(1, Math.min(10, +q.score || (loc.ok ? 8 : 6)));
+          p.qc = { s: score, t: String(q.issues || loc.reason) };
+          p.st = 4;
+          p.status = score >= 7 && loc.ok ? 'review' : 'revisi';
+        }
+      } catch (err) {
+        p.err = err.message;
+      } finally {
+        p.busy = 0;
+        ref();
+      }
+    }
+
+    async function make(p) {
+      const n = Math.min(Math.max(+p.qty || 1, 1), 12);
+      const ctx = `Title: ${p.title}\nPrice: $${p.price}\nGoal: ${p.why}\n${p.note ? 'Revision note: ' + p.note : ''}`;
+      if (p.type === 'foto') {
+        const raw = await ai(
+          `${ctx}\nSOP: ${S.sf || SF}\nCreate ${n} distinct stock photo prompts (no real people faces, no text, no brand logos), a 2-sentence English buyer-benefit description, and 15 English keywords. Reply JSON only: {"prompts":["..."],"desc":"...","keywords":["..."]}`,
+          'You create clean commercial visual prompts.',
+          1100
+        );
+        const j = parseJsonSafe(raw);
+        const pr = (Array.isArray(j.prompts) ? j.prompts : []).map(String).slice(0, n);
+        p.pr = pr.length ? pr : [`${p.title} clean studio composition, natural light, no text`];
+        p.imgs = p.pr.map((x, idx) =>
+          `https://image.pollinations.ai/prompt/${encodeURIComponent(x + ', clean composition, no text, no logo, no watermark')}?width=1600&height=1066&nologo=true&seed=${(Date.now() % 90000) + idx * 131}`
+        );
+        p.desc = String(j.desc || `${p.title} helps creators and businesses save time with ready-to-use visual assets.`);
+        p.kw = Array.isArray(j.keywords) ? j.keywords.map(String).slice(0, 20) : ['digital asset', 'workflow', 'clean'];
+      } else {
+        const formatHint = p.type === 'template'
+          ? `${n} practical templates with clear step-by-step usage`
+          : p.type === 'ebook'
+            ? `a focused guide with ${Math.min(n, 6)} actionable chapters`
+            : `${Math.min(n, 6)} practical workflow tools/scripts with clear instructions`;
+        p.content = await ai(
+          `${ctx}\nSOP: ${S.sd || SD}\nWrite ${formatHint} in clear Markdown. Focus on solving buyer problems and achieving results fast. Avoid fluff and avoid placeholders.`,
+          'You create practical, high-utility digital products.',
+          2200
+        );
+        const descRaw = await ai(
+          `Write a 2-sentence English product description explaining how "${p.title}" helps buyers achieve their goal. Plain text only.\n${(p.content || '').slice(0, 800)}`,
+          'Be clear and concise.',
+          180
+        );
+        p.desc = descRaw.trim() || `${p.title} provides actionable structure to help buyers reach their goal faster.`;
+      }
+    }
+
+    function rm(id) {
+      S.products = S.products.filter(p => p.id !== id);
+      ref();
+      notify('Product deleted.');
+    }
+
+    let pty = '';
+    const pubList = () => S.products.filter(p => p.status === 'approved' || p.status === 'uploaded');
+
+    function rPub() {
+      const q = ($('#ps')?.value || '').toLowerCase();
+      $('#pt').innerHTML = [['', 'All'], ...Object.entries(T)]
+        .map(([k, v]) => `<button class="${pty === k ? '' : 'g'}" onclick="pty='${k}';rPub()">${e(v)}</button>`)
+        .join('');
+      const l = pubList().filter(p => (!pty || p.type === pty) && (p.title + ' ' + (p.desc || '') + ' ' + p.type).toLowerCase().includes(q));
+      $('#pl').innerHTML = l.length
+        ? l.map(p => {
+            const safeUrl = /^https?:\/\//i.test(p.url || '') ? p.url : '';
+            return `
+              <div class="c">
+                ${p.imgs?.[0] ? `<img class="img" loading="lazy" src="${e(p.imgs[0])}" alt="${e(p.title)}" onerror="this.onerror=null;this.src='https://placehold.co/600x400/132c55/f4efe6?text=JOY+CORP'">` : ''}
+                <span class="tag mint">${e(T[p.type] || p.type)}</span>
+                <b class="h">${e(p.title)}</b>
+                <small>${e((p.desc || '').slice(0, 150))}</small>
+                <div class="row" style="justify-content:space-between;margin-top:auto">
+                  <span class="price">$${(+p.price || 0).toFixed(2)}</span>
+                  ${safeUrl
+                    ? `<a class="btn-link" href="${e(safeUrl)}" target="_blank" rel="noopener">Buy</a>`
+                    : '<small class="mu">Coming soon</small>'}
+                </div>
+                ${S.delCat ? `<button class="d" onclick="rmPub('${p.id}')">Remove from Catalog</button>` : ''}
+              </div>
+            `;
+          }).join('')
+        : '<p class="mu">No matching public products found.</p>';
+    }
+
+    function rOrd() {
+      const list = pubList();
+      $('#op').innerHTML = list.length
+        ? list.map(p => `<option value="${e(p.id)}">${e(p.title)} ($${(+p.price || 0).toFixed(2)})</option>`).join('')
+        : '<option value="">No approved products yet</option>';
+      const counts = {};
+      S.orders.forEach(o => { counts[o.title] = (counts[o.title] || 0) + 1; });
+      const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 3);
+      $('#best').innerHTML = top.length
+        ? top.map(([tName, n]) => `<div><b>${e(tName)}</b> <small class="ok">(${n} sold)</small></div>`).join('')
+        : '<small class="mu">No sales data yet.</small>';
+      $('#ol').innerHTML = S.orders.length
+        ? S.orders.map(o => `
+            <div class="c">
+              <b class="h">${e(o.title)}</b>
+              <small>${e(o.date)} · $${(+o.amt || 0).toFixed(2)}</small>
+              <div><button class="d" onclick="delOrd('${e(o.id)}')">Delete</button></div>
+            </div>
+          `).join('')
+        : '<p class="mu">No orders recorded yet.</p>';
+    }
+
+    function addOrd(ev) {
+      ev.preventDefault();
+      const p = S.products.find(x => x.id === $('#op').value);
+      if (!p) return notify('Select a product first.', true);
+      const a = +$('#oa').value;
+      if (!(a > 0)) return notify('Enter a valid USD amount.', true);
+      S.orders.unshift({ id: uid(), title: p.title, amt: a, date: today() });
+      S.saldo = (+S.saldo || 0) + a;
+      $('#oa').value = '';
+      save();
+      rOrd();
+      if (tab === 'dash') rDash();
+      notify('Sale of $' + a.toFixed(2) + ' recorded.');
+    }
+
+    function delOrd(id) {
+      S.orders = S.orders.filter(o => o.id !== id);
+      save();
+      rOrd();
+      notify('Order deleted.');
+    }
+
+    function clrOrd() {
+      if (!S.orders.length) return notify('Order history is already empty.');
+      S.orders = [];
+      save();
+      rOrd();
+      if (tab === 'dash') rDash();
+      notify('Order history cleared. Balance unchanged.');
+    }
+
+    function rmPub(id) {
+      S.products = S.products.filter(p => p.id !== id);
+      save();
+      rPub();
+      notify('Product removed from catalog.');
+    }
+
+    function rAsset() {
+      const l = S.products.filter(p => p.st >= 3 || p.status === 'review' || p.status === 'revisi' || p.status === 'approved' || p.status === 'uploaded');
+      $('#al').innerHTML = l.length
+        ? l.map(p => {
+            const statusLabel = {
+              review: 'Pending approval',
+              revisi: 'Needs revision',
+              approved: 'Approved',
+              uploaded: 'Uploaded: ' + (p.market || '')
+            }[p.status] || p.status;
+            return `
+              <div class="c">
+                ${p.imgs?.[0] ? `<img class="img" loading="lazy" src="${e(p.imgs[0])}" alt="${e(p.title)}" onerror="this.onerror=null;this.src='https://placehold.co/600x400/132c55/f4efe6?text=JOY+CORP'">` : ''}
+                <span class="tag ${p.status === 'approved' || p.status === 'uploaded' ? 'mint' : ''}">${e(T[p.type] || p.type)}</span>
+                <b class="h">${e(p.title)}</b>
+                <span class="price">$${(+p.price || 0).toFixed(2)}</span>
+                <small>${e(statusLabel)} · QC ${e(p.qc?.s ?? '-')}/10</small>
+                ${p.err ? `<div class="er">${e(p.err)}</div>` : ''}
+                <div class="row">
+                  <button class="g" onclick="view('${e(p.id)}')">View</button>
+                  <button class="g" onclick="dl('${e(p.id)}')">Download</button>
+                  <button class="g" onclick="setLink('${e(p.id)}')">Store Link</button>
+                  <button class="g" onclick="rev('${e(p.id)}')">Revise</button>
+                </div>
+                <div class="row">
+                  <button onclick="appr('${e(p.id)}')">${p.status === 'approved' ? 'Unapprove' : 'Approve'}</button>
+                  <select id="mk-${e(p.id)}" style="flex:1 1 110px">
+                    ${Object.keys(S.mk).map(k => `<option value="${e(k)}">${e(k)}</option>`).join('')}
+                  </select>
+                  <button onclick="upl('${e(p.id)}')">Upload</button>
+                </div>
+                <button class="d" onclick="rm('${e(p.id)}')">Delete Product</button>
+              </div>
+            `;
+          }).join('')
+        : '<p class="mu">No assets ready for review yet.</p>';
+    }
+
+    const P = id => S.products.find(p => p.id === id);
+
+    function appr(id) {
+      const p = P(id);
+      if (!p) return;
+      if (p.status === 'uploaded') return notify('Product is already marked uploaded.', true);
+      p.status = p.status === 'approved' ? 'review' : 'approved';
+      ref();
+      notify(p.status === 'approved' ? 'Product approved for public catalog.' : 'Approval revoked.');
+    }
+
+    function rev(id) {
+      const p = P(id);
+      if (!p) return;
+      p.note = 'Sharpen buyer outcome focus and product completeness.';
+      p.st = 1;
+      p.status = 'proses';
+      ref();
+      run(id);
+    }
+
+    function setLink(id) {
+      const p = P(id);
+      if (!p) return;
+      const val = prompt('Enter product store URL (https://...):', p.url || '');
+      if (val === null) return;
+      const trimmed = val.trim();
+      if (trimmed && !/^https?:\/\//i.test(trimmed)) return notify('URL must start with http:// or https://', true);
+      p.url = trimmed;
+      ref();
+      notify('Store link updated.');
+    }
+
+    function upl(id) {
+      const p = P(id);
+      if (!p) return;
+      if (p.status !== 'approved' && p.status !== 'uploaded') {
+        return notify('Approve the product before uploading.', true);
+      }
+      const m = $('#mk-' + id)?.value || Object.keys(S.mk)[0];
+      const mkUrl = S.mk[m]?.url || '';
+      if (/^https?:\/\//i.test(mkUrl)) {
+        window.open(mkUrl, '_blank', 'noopener');
+      }
+      p.status = 'uploaded';
+      p.market = m;
+      if (!p.url && /^https?:\/\//i.test(mkUrl)) p.url = mkUrl;
+      ref();
+      notify('Marked as uploaded to ' + m + '.');
+    }
+
+    const saveBlob = (b, n) => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(b);
+      a.download = n;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+    };
+
+    async function dl(id) {
+      const p = P(id);
+      if (!p) return;
+      const slug = (p.title || 'product').replace(/\W+/g, '-').toLowerCase();
+      if (p.type === 'foto') {
+        for (let i = 0; i < (p.imgs || []).length; i++) {
+          const u = p.imgs[i];
+          try {
+            const res = await fetch(u);
+            saveBlob(await res.blob(), `${slug}-${i + 1}.jpg`);
+          } catch (err) {
+            window.open(u, '_blank', 'noopener');
+          }
+        }
+        saveBlob(
+          new Blob([`Title: ${p.title}\nKeywords: ${(p.kw || []).join(', ')}\nDescription: ${p.desc || ''}\nAI-assisted: yes`], { type: 'text/plain' }),
+          `${slug}-metadata.txt`
+        );
+      } else {
+        saveBlob(new Blob([p.content || p.desc || ''], { type: 'text/markdown' }), `${slug}.md`);
+      }
+      notify('Download started.');
+    }
+
+    function printAsset(id) {
+      const p = P(id);
+      if (!p) return;
+      const w = window.open('', '_blank');
+      if (!w) return notify('Allow pop-ups to print or save as PDF.', true);
+      w.document.write(`
+        <title>${e(p.title)}</title>
+        <body style="font:14px/1.6 Georgia,serif;max-width:720px;margin:24px auto;color:#111">
+          <h1>${e(p.title)}</h1>
+          <p>${e(p.desc || '')}</p>
+          ${(p.imgs || []).map(u => `<img src="${e(u)}" style="width:100%;max-width:640px;margin:8px 0">`).join('')}
+          <pre style="white-space:pre-wrap;font:13px/1.5 system-ui,sans-serif">${e(p.content || '')}</pre>
+        </body>
+      `);
+      w.document.close();
+      setTimeout(() => w.print(), 600);
+    }
+
+    function view(id) {
+      const p = P(id);
+      if (!p) return;
+      const m = $('#modal');
+      m.hidden = false;
+      m.innerHTML = `
+        <div class="c">
+          <div class="row" style="justify-content:space-between">
+            <b class="h">${e(p.title)}</b>
+            <button class="g" onclick="$('#modal').hidden=true">Close</button>
+          </div>
+          <span class="price">$${(+p.price || 0).toFixed(2)}</span>
+          <small>${e(p.why || '')}</small>
+          <b class="h">Research &amp; Buyer Value</b>
+          <pre>${e(p.research || '')}</pre>
+          <b class="h">QC Result: ${e(p.qc?.s ?? '-')}/10</b>
+          <small>${e(p.qc?.t || '')}</small>
+          ${p.imgs?.length
+            ? `<div class="grid">${p.imgs.map(u => `<a href="${e(u)}" target="_blank" rel="noopener"><img class="img" loading="lazy" src="${e(u)}" alt=""></a>`).join('')}</div><b class="h">Keywords</b><pre>${e((p.kw || []).join(', '))}</pre>`
+            : `<b class="h">Product Content</b><pre>${e(p.content || '')}</pre>`}
+          <b class="h">Store Description</b>
+          <pre>${e(p.desc || '')}</pre>
+          <div class="row">
+            <button onclick="printAsset('${e(p.id)}')">Print / PDF</button>
+            <button class="g" onclick="tr('${e(p.id)}')">Summarize</button>
+          </div>
+          <pre id="trr" hidden></pre>
+          <div id="tre" class="er"></div>
+        </div>
+      `;
+    }
+
+    async function tr(id) {
+      const p = P(id);
+      if (!p) return;
+      $('#tre').textContent = 'Summarizing...';
+      try {
+        const snippet = (p.desc || '') + '\n' + (p.type === 'foto' ? (p.pr || []).join(' | ') : (p.content || '').slice(0, 1400));
+        const out = await ai('Provide a clear, concise summary of the key buyer benefits and takeaways:\n\n' + snippet, 'Summarize accurately and concisely.', 500);
+        $('#trr').hidden = false;
+        $('#trr').textContent = out;
+        $('#tre').textContent = '';
+      } catch (err) {
+        $('#tre').textContent = err.message;
+      }
+    }
+
+    function rAtur() {
+      $('#sal').textContent = '$ ' + (+S.saldo || 0).toFixed(2);
+      $('#lk').value = S.lock || 15;
+      $('#tpf').textContent = 'Edit Profile: ' + (S.pfEdit ? '● ON' : '○ OFF');
+      $('#tds').textContent = 'Edit Dashboard: ' + (S.dsEdit ? '● ON' : '○ OFF');
+      $('#tdc').textContent = 'Delete Catalog: ' + (S.delCat ? '● ON' : '○ OFF');
+      $('#kl').innerHTML = S.keys.length
+        ? S.keys.map(k => `
+            <div class="row">
+              <span style="flex:1 1 120px">
+                ${e(k.n)} <small>${prov(k)} ${e(k.key.slice(0, 4))}••••${e(k.key.slice(-3))}</small>
+                ${k.on ? ' <span class="tag">Active</span>' : ''}
+                <small class="${k.ok ? 'ok' : 'er'}">${k.ok == null ? '' : k.ok ? 'Valid' : 'Invalid'}</small>
+              </span>
+              <button class="g" onclick="chKey('${e(k.id)}')">Check</button>
+              ${k.on ? '' : `<button class="g" onclick="useKey('${e(k.id)}')">Use</button>`}
+              <button class="d" onclick="delKey('${e(k.id)}')">Delete</button>
+            </div>
+          `).join('')
+        : '<small class="mu">No API keys saved yet.</small>';
+      $('#sys').textContent = 'Last optimized: ' + (S.opt || '-') + ' · logged errors: ' + (S.errs || []).length;
+      navigator.storage?.estimate?.().then(x => {
+        if ($('#stg')) $('#stg').textContent = 'Used ' + (x.usage / 1048576).toFixed(1) + ' MB of ' + (x.quota / 1048576).toFixed(0) + ' MB';
+      }).catch(() => {});
+      $('#sf').value = S.sf || SF;
+      $('#sd').value = S.sd || SD;
+      $('#mkl').innerHTML = Object.entries(S.mk).map(([k, v]) => `
+        <div class="c">
+          <b class="h">${e(k)}</b>
+          <input data-k="${e(k)}" data-f="url" value="${e(v.url)}" placeholder="URL">
+          <input type="password" data-k="${e(k)}" data-f="token" value="${e(v.token)}" placeholder="Token">
+          <input type="password" data-k="${e(k)}" data-f="api" value="${e(v.api)}" placeholder="API key">
+          <button class="d" onclick="delMk('${e(k)}')">Remove Marketplace</button>
+        </div>
+      `).join('');
+    }
+
+    async function chPin(ev) {
+      ev.preventDefault();
+      const a = $('#p0').value.trim(), b = $('#p1').value.trim(), c = $('#p2').value.trim(), m = $('#pe');
+      m.className = 'er';
+      if (await sha(a) !== (S.pin || H)) { m.textContent = 'Current PIN is incorrect.'; return; }
+      if (b.length < 4) { m.textContent = 'New PIN must be at least 4 digits.'; return; }
+      if (b !== c) { m.textContent = 'PIN confirmation does not match.'; return; }
+      S.pin = await sha(b);
+      save();
+      ['p0', 'p1', 'p2'].forEach(i => { $('#' + i).value = ''; });
+      m.className = 'ok';
+      m.textContent = 'PIN updated.';
+    }
+
+    function saveLock() {
+      S.lock = Math.min(120, Math.max(1, +$('#lk').value || 15));
+      save();
+      $('#le').textContent = 'Saved: ' + S.lock + ' minutes.';
+    }
+
+    function addKey() {
+      const k = $('#ak').value.trim();
+      if (!k) return;
+      S.keys.forEach(x => { x.on = 0; });
+      S.keys.push({ id: uid(), n: $('#kn').value.trim() || 'Key ' + (S.keys.length + 1), key: k, on: 1, ok: null });
+      $('#ak').value = $('#kn').value = '';
+      save();
+      rAtur();
+    }
+
+    async function chKey(id) {
+      const k = S.keys.find(x => x.id === id);
+      if (!k) return;
+      k.ok = null;
+      const pv = prov(k);
+      try {
+        const r = pv === 'gem'
+          ? await fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(k.key))
+          : await fetch(pv === 'groq' ? 'https://api.groq.com/openai/v1/models' : 'https://huggingface.co/api/whoami-v2', {
+              headers: { Authorization: 'Bearer ' + k.key }
+            });
+        k.ok = r.ok;
+      } catch (err) {
+        k.ok = false;
+      }
+      save();
+      rAtur();
+    }
+
+    function useKey(id) {
+      S.keys.forEach(x => { x.on = x.id === id ? 1 : 0; });
+      save();
+      rAtur();
+    }
+
+    function delKey(id) {
+      S.keys = S.keys.filter(x => x.id !== id);
+      if (S.keys.length && !S.keys.some(x => x.on)) S.keys[0].on = 1;
+      save();
+      rAtur();
+    }
+
+    function saveModel() {
+      const k = act();
+      if (k) k.m = DEF[prov(k)];
+      save();
+      $('#ae').textContent = 'Saved.';
+    }
+
+    function syncMkInputs() {
+      document.querySelectorAll('#mkl input').forEach(i => {
+        if (S.mk[i.dataset.k]) S.mk[i.dataset.k][i.dataset.f] = i.value.trim();
+      });
+    }
+
+    function addMk() {
+      const n = $('#mn').value.trim().toLowerCase().replace(/\W+/g, '-');
+      if (!n || S.mk[n]) return;
+      syncMkInputs();
+      S.mk[n] = { url: '', token: '', api: '' };
+      $('#mn').value = '';
+      save();
+      rAtur();
+    }
+
+    function delMk(k) {
+      syncMkInputs();
+      delete S.mk[k];
+      save();
+      rAtur();
+    }
+
+    function tgl(k) {
+      S[k] = !S[k];
+      save();
+      rAtur();
+      if (k === 'dsEdit' && tab === 'dash') rDash();
+    }
+
+    function dots() {
+      document.querySelectorAll('#v-atur > .c').forEach(c => {
+        const h = c.querySelector('b.h');
+        if (!h || c.dataset.d) return;
+        c.dataset.d = 1;
+        const w = document.createElement('div');
+        w.className = 'row hd';
+        w.style.justifyContent = 'space-between';
+        h.replaceWith(w);
+        w.append(h);
+        const b = document.createElement('button');
+        b.className = 'dot';
+        b.setAttribute('aria-label', 'Show or hide');
+        w.append(b);
+        const k = h.textContent, df = k !== 'Sales Balance', on = () => S.dots[k] ?? df;
+        const apply = () => {
+          c.classList.toggle('off', !on());
+          b.classList.toggle('lit', on());
+        };
+        b.onclick = () => {
+          S.dots[k] = !on();
+          save();
+          apply();
+        };
+        apply();
+      });
+    }
+
+    function backup() {
+      const o = {
+        ...S,
+        keys: [],
+        mk: Object.fromEntries(Object.entries(S.mk).map(([k, v]) => [k, { ...v, token: '', api: '' }]))
+      };
+      saveBlob(new Blob([JSON.stringify(o, null, 2)], { type: 'application/json' }), 'joy-backup-' + today() + '.json');
+      notify('JSON backup downloaded.');
+    }
+
+    function restore(input) {
+      const f = input.files[0];
+      if (!f) return;
+      f.text().then(t => {
+        const o = JSON.parse(t);
+        if (!Array.isArray(o.products)) throw new Error('Invalid format');
+        S = { ...D, ...o, keys: S.keys, pin: S.pin, mk: S.mk };
+        optimize(0);
+        go('atur');
+        notify('Data restored.');
+      }).catch(() => notify('Invalid backup file.', true));
+      input.value = '';
+    }
+
+    function logErr(x) {
+      S.errs = S.errs || [];
+      S.errs.push(String(x?.message || x).slice(0, 120));
+      S.errs = S.errs.slice(-25);
+    }
+    addEventListener('error', ev => logErr(ev.error || ev.message));
+    addEventListener('unhandledrejection', ev => logErr(ev.reason));
+
+    function optimize(m) {
+      try {
+        const okU = u => /^https?:\/\//i.test(u || '') ? u : '';
+        ['products', 'orders', 'chat', 'keys'].forEach(k => {
+          if (!Array.isArray(S[k])) S[k] = [];
+          S[k] = S[k].filter(x => x && typeof x === 'object');
+        });
+        const seen = new Set();
+        S.products = S.products.filter(p => p.id && !seen.has(p.id) && seen.add(p.id));
+        S.products.forEach(p => {
+          p.url = okU(p.url);
+          p.st = Math.min(4, Math.max(0, +p.st || 0));
+          p.price = +p.price || 0;
+          p.busy = 0;
+        });
+        if (!S.mk || typeof S.mk !== 'object') S.mk = {};
+        Object.values(S.mk).forEach(v => { v.url = okU(v.url); });
+        S.chat = S.chat.slice(-24);
+        S.errs = (S.errs || []).slice(-25);
+        if (!(+S.lock >= 1)) S.lock = 15;
+        if (!S.dots || typeof S.dots !== 'object') S.dots = {};
+        S.saldo = +S.saldo || 0;
+        S.opt = new Date().toLocaleString('en-US');
+        save();
+        navigator.storage?.persist?.().catch(() => {});
+      } catch (err) {
+        logErr(err);
+      }
+      if (m) {
+        rAtur();
+        notify('System & storage optimized.');
+      }
+    }
+
+    let rec;
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    function mic() {
+      if (!SR) {
+        $('#che').textContent = 'Microphone is not supported in this browser.';
+        return;
+      }
+      speechSynthesis?.cancel();
+      if (rec) { rec.stop(); return; }
+      rec = new SR();
+      rec.lang = 'en-US';
+      rec.onresult = ev => {
+        $('#ci').value = ev.results[0][0].transcript;
+        $('#cf').requestSubmit();
+      };
+      rec.onend = () => { rec = null; $('#mic').classList.remove('hot'); };
+      rec.onerror = () => {};
+      $('#mic').classList.add('hot');
+      rec.start();
+    }
+
+    function say(t) {
+      if (!S.voice || !window.speechSynthesis) return;
+      speechSynthesis.cancel();
+      const plain = String(t || '').replace(/[*#`_]/g, '');
+      const u = new SpeechSynthesisUtterance(plain);
+      u.lang = /[a-zA-Z]/.test(plain) ? 'en-US' : 'id-ID';
+      speechSynthesis.speak(u);
+    }
+
+    function saveSop() {
+      S.sf = $('#sf').value;
+      S.sd = $('#sd').value;
+      save();
+      notify('SOP saved.');
+    }
+
+    function saveMk() {
+      syncMkInputs();
+      save();
+      $('#me').textContent = 'Saved.';
+    }
+
+    (async () => {
+      let o = await idbGet(), fromLS = 0;
+      if (!o) {
+        try {
+          o = JSON.parse(localStorage.getItem(K) || 'null');
+          fromLS = !!o;
+        } catch (err) {}
+      }
+      S = { ...D, ...(o || {}) };
+
+      if (!S.seeded && S.products.length === 0 && S.orders.length === 0) {
+        S.products = SEED_PRODUCTS.map(x => ({ ...x }));
+        S.orders = SEED_ORDERS.map(x => ({ ...x }));
+        S.saldo = 19.0;
+        S.seeded = true;
+      }
+
+      if (S.key && !S.keys.length) {
+        S.keys.push({ id: uid(), n: 'Key 1', key: S.key, on: 1, ok: null });
+      }
+      S.key = '';
+      S.products.forEach(p => { p.busy = 0; });
+      optimize(0);
+      dots();
+
+      if (fromLS) {
+        DB.then(d => { if (d) setTimeout(() => { try { localStorage.removeItem(K); } catch (err) {} }, 2500); });
+      }
+
+      const savedTab = readSavedTab();
+      want = savedTab;
+
+      let ok = false;
+      try {
+        const lastAct = +localStorage.getItem('joy_act') || 0;
+        const withinLock = !lastAct || (Date.now() - lastAct < (S.lock || 15) * 60000);
+        ok = (sessionStorage.getItem('joy_L') === '1' || localStorage.getItem('joy_L') === '1') && withinLock;
+      } catch (err) {}
+      setLogin(ok);
+      idle = Date.now();
+      go(savedTab);
+
+      setInterval(() => optimize(0), 3600000);
+    })();
+
+    if ('serviceWorker' in navigator) {
+      addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(err => logErr(err));
+      });
+    }
+  </script>
+  <script src="./tambahan.js"></script>
+</body>
+</html>
