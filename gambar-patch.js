@@ -1,5 +1,5 @@
 /* gambar-patch.js - Joy Corp
-   Mesin gambar: hanya Hugging Face (token hf_...). Pollinations dihapus.
+   Mesin gambar: Pollinations (gratis, jeda 50 detik). Hugging Face dipakai lebih dulu HANYA kalau token hf_ ada.
    Gambar gagal tidak disimpan dan QC otomatis menolak produk. */
 (function () {
   const HF_MODELS = [
@@ -18,9 +18,10 @@
     r.readAsDataURL(b);
   });
 
+  let hfCool = 0;
   async function hfImage(prompt) {
     const key = hfKey();
-    if (!key) throw new Error('Token Hugging Face (hf_...) belum ditambahkan');
+    if (!key) throw new Error('Tidak ada token Hugging Face');
     let last = '';
     for (const m of HF_MODELS) {
       try {
@@ -35,6 +36,11 @@
           if (b.size > 20000) return toData(b);
         }
         last = m + ': ' + r.status;
+        if (r.status === 402 || r.status === 429) {
+          hfCool = Date.now() + 30 * 60000;
+          notify('Kuota Hugging Face habis, pindah ke Pollinations...');
+          break;
+        }
       } catch (err) {
         last = m + ': ' + err.message;
       }
@@ -76,6 +82,45 @@
     throw lastErr || new Error('Semua API gagal.');
   };
 
+  // Pollinations (gratis): 1 gambar tiap 50 detik, gambar "limit" otomatis ditolak
+  let lastPoll = 0;
+  function isLimitCard(bmp) {
+    const c = document.createElement('canvas');
+    c.width = 32; c.height = 32;
+    const x = c.getContext('2d');
+    x.drawImage(bmp, 0, 0, 32, 32);
+    const d = x.getImageData(0, 22, 32, 10).data;
+    let n = 0, r = 0, g = 0, b = 0, sq = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      r += d[i]; g += d[i + 1]; b += d[i + 2];
+      const l = (d[i] + d[i + 1] + d[i + 2]) / 3;
+      sq += l * l; n++;
+    }
+    r /= n; g /= n; b /= n;
+    const lum = (r + g + b) / 3;
+    const sd = Math.sqrt(Math.max(0, sq / n - lum * lum));
+    return lum > 210 && r - b > 12 && sd < 35;
+  }
+  async function pollImage(prompt) {
+    const wait = 50000 - (Date.now() - lastPoll);
+    if (wait > 0) {
+      notify('Menunggu ' + Math.ceil(wait / 1000) + ' detik (batas gambar gratis)...');
+      await sleep(wait);
+    }
+    lastPoll = Date.now();
+    const u = 'https://image.pollinations.ai/prompt/' + encodeURIComponent(prompt) +
+      '?width=1280&height=853&nologo=true&seed=' + (Date.now() % 90000);
+    const r = await fetch(u);
+    if (!r.ok) throw new Error('Pollinations ' + r.status);
+    const b = await r.blob();
+    if (!b.type.startsWith('image/') || b.size < 20000) throw new Error('Gambar tidak valid');
+    const bmp = await createImageBitmap(b);
+    if (Math.abs(bmp.width / bmp.height - 1.5) > 0.1 || isLimitCard(bmp)) {
+      throw new Error('Gambar batas gratis (limit), ditolak');
+    }
+    return toData(b);
+  }
+
   const origMake = make;
   window.make = async function (p) {
     if (p.type !== 'foto') return origMake(p);
@@ -97,15 +142,19 @@
       notify('Membuat gambar ' + (i + 1) + ' dari ' + p.pr.length + '...');
       const prompt = p.pr[i] + ', clean composition, no text, no logo, no watermark';
       let img = '';
-      try {
-        img = await hfImage(prompt);
-      } catch (e1) {
-        p.lastErr = String(e1.message || e1);
+      const engines = hfKey() && Date.now() > hfCool ? [hfImage, pollImage] : [pollImage];
+      for (const eng of engines) {
+        try {
+          img = await eng(prompt);
+          if (img) break;
+        } catch (e1) {
+          p.lastErr = String(e1.message || e1);
+        }
       }
       if (img) p.imgs.push(img); else fail++;
       ref();
     }
-    if (!p.imgs.length) throw new Error('Semua gambar gagal dibuat (' + (p.lastErr || '') + '). Cek token Hugging Face dan izin Inference Providers, lalu tekan Continue.');
+    if (!p.imgs.length) throw new Error('Semua gambar gagal dibuat (' + (p.lastErr || '') + '). Tunggu sebentar lalu tekan Continue.');
     if (fail) p.err = fail + ' gambar gagal dibuat dan tidak disimpan.';
   };
 
