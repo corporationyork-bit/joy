@@ -87,7 +87,7 @@
     const sa = $('#sa');
     if (sa) { sa.value = S.sa || SA; sa.readOnly = !on; }
     const b = $('#tsp');
-    if (b) b.textContent = 'Edit SOP: ' + (on ? '● ON (edit)' : '○ OFF (tersimpan)');
+    if (b) b.textContent = 'Edit SOP: ' + (on ? '● ON' : '○ OFF');
   }
   const _rAtur = rAtur;
   rAtur = function () { _rAtur(); sopSync(); };
@@ -128,7 +128,7 @@
   const defSop = k => (k === 'foto' ? SF + ' ' : '') + T[k] +
     ': real buyer solutions, clear structure, no empty placeholders, concise English buyer-benefit description, QC score min 7/10.';
   const getSop = k => (S.sops && S.sops[k]) || defSop(k);
-  window.saveTypeSop = function (k, v) { S.sops = S.sops || {}; S.sops[k] = v; save(); };
+  window.saveTypeSop = function (k, v) { if (!S.sopEdit) return; S.sops = S.sops || {}; S.sops[k] = v; save(); };
 
   window.openReq = function (k) {
     const x = PT.find(a => a[0] === k);
@@ -144,10 +144,10 @@
         <small>Qty (jumlah isi produk, 1–12)</small>
         <input id="mq" type="number" min="1" max="12" value="4">
         <small>SOP produk ini ${S.sopEdit ? '(mode edit aktif, otomatis tersimpan)' : '(terkunci; ubah di Settings → Modes → Edit SOP)'}</small>
-        <textarea id="ms" rows="4" ${S.sopEdit ? '' : 'readonly'} oninput="saveTypeSop('${k}',this.value)">${e(getSop(k))}</textarea>
+        <textarea id="ms" rows="4" ${S.sopEdit ? '' : 'disabled style="opacity:.8"'} oninput="saveTypeSop('${k}',this.value)">${e(getSop(k))}</textarea>
         <small>Mau dibuat seperti apa?</small>
         <textarea id="mw" rows="4" placeholder="Contoh: untuk pemula, tema bisnis kopi, gaya sederhana"></textarea>
-        <button onclick="startReq('${k}')">⭐ Start Request</button>
+        <button onclick="startReq('${k}')">Start Request</button>
       </div>`;
   };
 
@@ -243,6 +243,41 @@
     } finally {
       p.busy = 0; ref();
     }
+  };
+
+  // Reset Data (pastikan selalu ada, tanpa dobel)
+  const resetHTML = `<div class="c"><b class="h">Reset Data</b>
+    <small>Hapus semua produk, pesanan, saldo, dan chat. API key, PIN, dan koneksi marketplace tetap tersimpan. Ekspor cadangan dulu jika perlu.</small>
+    <button class="d" onclick="resetJoyData()">Reset Data</button></div>`;
+  function ensureReset() {
+    const all = cards().filter(c => (c.querySelector('b.h')?.textContent || '').trim() === 'Reset Data');
+    all.slice(1).forEach(c => c.remove());
+    if (!all.length) {
+      const d = document.createElement('div');
+      d.innerHTML = resetHTML;
+      const t = byHead('Device Storage');
+      if (t) t.before(d.firstElementChild); else $('#v-atur').append(d.firstElementChild);
+    }
+  }
+  window.resetJoyData = function () {
+    if (!confirm('Hapus semua produk, pesanan, saldo, dan chat?')) return;
+    S.products = []; S.orders = []; S.saldo = 0; S.chat = []; S.seeded = true;
+    save(); rAtur(); notify('Data direset.');
+  };
+  ensureReset();
+  const _rAtur2 = rAtur;
+  rAtur = function () { _rAtur2(); ensureReset(); };
+
+  // Katalog: filter jadi dropdown "Model"
+  const _rPub = rPub;
+  rPub = function () {
+    _rPub();
+    const box = $('#pt');
+    if (!box) return;
+    box.innerHTML = `<select id="ptsel" onchange="pty=this.value;rPub()">` +
+      `<option value="">Model (Semua)</option>` +
+      PT.map(x => `<option value="${x[0]}">${x[1]} ${e(x[2])}</option>`).join('') + `</select>`;
+    $('#ptsel').value = pty;
   };
 
   sopSync();
