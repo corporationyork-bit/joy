@@ -44,36 +44,72 @@ const say=(t,p)=>{$('#status').textContent=t;if(p!=null)$('#bar').value=p};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
 async function gem(model,body){
-  for(let n=0;;n++){
-    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':$('#key').value.trim()},body:JSON.stringify(body)});
-    const j=await r.json();
-    if(r.ok)return j.candidates?.[0]?.content?.parts||[];
-    if((r.status==429||r.status>=500)&&n<4){say('Server sibuk/kuota per menit, menunggu 30 detik...');await wait(30000);continue}
-    throw Error(j.error?.message||r.status);
-  }
+  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':$('#key').value.trim()},body:JSON.stringify(body)});
+  const j=await r.json();
+  if(r.ok)return j.candidates?.[0]?.content?.parts||[];
+  const e=Error(j.error?.message||r.status);
+  e.status=r.status;e.harian=/PerDay/i.test(JSON.stringify(j));
+  throw e;
 }
-async function teks(prompt,cari){
+// coba semua pilihan bergantian; menunggu hanya kalau semuanya sibuk
+async function gilir(pilihan){
   let err;
-  for(const m of ['gemini-3.8-flash','gemini-3.5-flash-lite']){
-    for(const s of cari?[true,false]:[false]){
-      try{
+  for(let putaran=0;putaran<4;putaran++){
+    let bisaTunggu=false;
+    for(const p of pilihan){
+      try{return await p()}catch(e){err=e;if((e.status==429&&!e.harian)||e.status>=500)bisaTunggu=true}
+    }
+    if(!bisaTunggu||putaran==3)break;
+    for(let d=40;d>0;d--){say(`Server sibuk, coba lagi otomatis dalam ${d} detik...`);await wait(1000)}
+    say('Mencoba lagi...');
+  }
+  if(err.harian)throw Error('Kuota harian Gemini habis. Coba lagi besok atau pakai key dari project lain yang berbayar. Naskah sudah disimpan.');
+  throw err;
+}
+function teks(prompt,cari){
+  const pilihan=[];
+  for(const s of cari?[true,false]:[false])
+    for(const m of ['gemini-3.8-flash','gemini-3.5-flash-lite'])
+      pilihan.push(async()=>{
         const p=await gem(m,{contents:[{parts:[{text:prompt}]}],...(s&&{tools:[{google_search:{}}]})});
         const t=p.map(x=>x.text||'').join('');
-        if(t)return{t,web:s};
-      }catch(e){err=e}
-    }
-  }
-  throw err||Error('Jawaban AI kosong');
+        if(!t)throw Error('Jawaban AI kosong');
+        return{t,web:s};
+      });
+  return gilir(pilihan);
 }
-async function suara(text){
-  const p=await gem('gemini-3.8-flash-lite-tts',{contents:[{role:'user',parts:[{text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{voice:'Kore'}}}});
-  const d=p.find(x=>x.inlineData)?.inlineData;
-  if(!d)throw Error('Suara tidak diterima');
-  const u=Uint8Array.from(atob(d.data),c=>c.charCodeAt(0));
-  if(!/pcm|L16/i.test(d.mimeType))return AC.decodeAudioData(u.buffer);
-  const pcm=new Int16Array(u.buffer,0,u.length>>1),b=AC.createBuffer(1,pcm.length,24000),ch=b.getChannelData(0);
-  pcm.forEach((v,i)=>ch[i]=v/32768);
-  return b;
+function suara(text){
+  return gilir(['gemini-3.8-flash-lite-tts','gemini-3.8-flash-tts'].map(m=>async()=>{
+    const p=await gem(m,{contents:[{role:'user',parts:[{text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{voice:'Kore'}}}});
+    const d=p.find(x=>x.inlineData)?.inlineData;
+    if(!d)throw Error('Suara tidak diterima');
+    const u=Uint8Array.from(atob(d.data),c=>c.charCodeAt(0));
+    if(!/pcm|L16/i.test(d.mimeType))return AC.decodeAudioData(u.buffer);
+    const pcm=new Int16Array(u.buffer,0,u.length>>1),b=AC.createBuffer(1,pcm.length,24000),ch=b.getChannelData(0);
+    pcm.forEach((v,i)=>ch[i]=v/32768);
+    return b;
+  }));
+}
+// potong satu rekaman panjang di jeda paling hening dekat batas tiap adegan
+function potong(b,naskah){
+  const d=b.getChannelData(0),L=Math.floor(b.sampleRate/20),N=Math.floor(d.length/L);
+  const E=Array.from({length:N},(_,i)=>{let s=0;for(let k=i*L;k<(i+1)*L;k++)s+=d[k]*d[k];return s});
+  const total=naskah.join('').length,batas=[0];let kum=0;
+  for(let i=0;i<naskah.length-1;i++){
+    kum+=naskah[i].length;
+    const kira=Math.round(N*kum/total);
+    let pos=kira,min=Infinity;
+    for(let j=Math.max(batas[i]+20,kira-60);j<Math.min(N-6,kira+60);j++){
+      let s=0;for(let k=-3;k<3;k++)s+=E[j+k]||0;
+      if(s<min){min=s;pos=j}
+    }
+    batas.push(pos);
+  }
+  batas.push(N);
+  return naskah.map((_,i)=>{
+    const a=batas[i]*L,z=Math.max(a+L,batas[i+1]*L),x=AC.createBuffer(1,z-a,b.sampleRate);
+    x.copyToChannel(d.slice(a,z),0);return x;
+  });
 }
 
 /* ---------- gambar ---------- */
@@ -184,16 +220,20 @@ async function buat(){
     try{lock=await navigator.wakeLock.request('screen')}catch(e){}
     const topik=$('#topik').value.trim()||'psikologi pekerjaan';
     const lama=(await op('readonly',s=>s.getAll())).map(v=>v.judul).join('; ');
+    let simpan=get('mv_draf',null);
+    if(simpan?.topik!==topik){
     say('1/4 Meriset topik...',5);
     const riset=await teks(`Riset satu sudut menarik tentang "${topik}" untuk video pendek. Jangan ulangi: ${lama||'-'}. Rangkum temuan yang bisa dipertanggungjawabkan beserta sumbernya. Jangan mengarang angka.`,true);
     say('2/4 Menulis naskah...',15);
-    const out=(await teks(`Berdasarkan riset ini:\n${riset.t}\nBuat video bahasa Indonesia tepat 9 adegan. Balas HANYA JSON: {"judul":"maks 60 huruf","deskripsi":"2-3 kalimat + hashtag","thumbnail":"maks 5 kata","adegan":[{"judul":"maks 4 kata","narasi":"maks 22 kata","emosi":"senang|sedih|stres|lelah|marah|kaget|tenang|semangat|bingung|bangga","aksi":"kerja|pikir|tunjuk|rayakan|lelah","latar":"kantor|jam|grafik|rumah|rapat"}]}`)).t;
-    const n=JSON.parse(out.slice(out.indexOf('{'),out.lastIndexOf('}')+1)),A=n.adegan.slice(0,9);
-    if(A.length<9)throw Error('Naskah kurang dari 9 adegan, tekan tombol lagi.');
-    for(let i=0;i<9;i++){
-      say(`3/4 Membaca naskah ${i+1}/9...`,20+i*4);
-      A[i].audio=await suara(A[i].narasi);A[i].dur=A[i].audio.duration+.4;
+    var out=(await teks(`Berdasarkan riset ini:\n${riset.t}\nBuat video bahasa Indonesia tepat 9 adegan. Balas HANYA JSON: {"judul":"maks 60 huruf","deskripsi":"2-3 kalimat + hashtag","thumbnail":"maks 5 kata","adegan":[{"judul":"maks 4 kata","narasi":"maks 22 kata","emosi":"senang|sedih|stres|lelah|marah|kaget|tenang|semangat|bingung|bangga","aksi":"kerja|pikir|tunjuk|rayakan|lelah","latar":"kantor|jam|grafik|rumah|rapat"}]}`)).t;
+    simpan={topik,out,web:riset.web};
     }
+    const n=JSON.parse(simpan.out.slice(simpan.out.indexOf('{'),simpan.out.lastIndexOf('}')+1)),A=n.adegan.slice(0,9);
+    if(A.length<9)throw Error('Naskah kurang dari 9 adegan, tekan tombol lagi.');
+    try{localStorage.setItem('mv_draf',JSON.stringify(simpan))}catch(e){}
+    say('3/4 Membaca naskah...',30);
+    const N=A.map(a=>a.narasi);
+    potong(await suara(N.join('\n\n')),N).forEach((b,i)=>{A[i].audio=b;A[i].dur=b.duration+.4});
     say('4/4 Merekam video. Jangan pindah aplikasi.',60);
     const c=document.createElement('canvas');c.width=W;c.height=H;$('#live').replaceChildren(c);
     const g=c.getContext('2d');
@@ -227,8 +267,9 @@ async function buat(){
     document.removeEventListener('visibilitychange',cek);
     if(hilang)throw Error('Layar sempat ditinggalkan, rekaman rusak. Ulangi dan tetap di halaman ini.');
     const blob=new Blob(parts,{type:rec.mimeType});
-    const deskripsi=n.deskripsi+(riset.web?'':'\n\n[Catatan: riset tanpa pencarian web, periksa faktanya]');
+    const deskripsi=n.deskripsi+(simpan.web?'':'\n\n[Catatan: riset tanpa pencarian web, periksa faktanya]');
     await op('readwrite',s=>s.put({id:'video-'+Date.now(),judul:n.judul,deskripsi,thumb,blob,ext:blob.type.includes('mp4')?'mp4':'webm'}));
+    localStorage.removeItem('mv_draf');
     say('Selesai. Video ada di dashboard.',100);draw();
   }catch(e){say('Gagal: '+e.message)}
   if(stop)stop();
