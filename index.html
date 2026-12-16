@@ -262,6 +262,16 @@ function musik(out){
 const db=()=>new Promise((ok,no)=>{const r=indexedDB.open('mesinvideo',1);r.onupgradeneeded=()=>r.result.createObjectStore('v',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 async function op(mode,fn){const d=await db();return new Promise((ok,no)=>{const tx=d.transaction('v',mode),r=fn(tx.objectStore('v'));tx.oncomplete=()=>ok(r.result);tx.onerror=tx.onabort=()=>no(tx.error)})}
 
+// susun ulang rekaman jadi MP4 biasa (H.264 + AAC) agar durasinya terbaca penuh
+async function rapikan(blob){
+  const M=await import('https://cdn.jsdelivr.net/npm/mediabunny@1.25.0/+esm');
+  const input=new M.Input({source:new M.BlobSource(blob),formats:M.ALL_FORMATS});
+  const output=new M.Output({format:new M.Mp4OutputFormat({fastStart:'in-memory'}),target:new M.BufferTarget()});
+  const c=await M.Conversion.init({input,output,video:{codec:'avc'},audio:{codec:'aac'}});
+  if(c.discardedTracks.length)throw Error('HP tidak bisa mengubah salah satu trek');
+  await c.execute();
+  return new Blob([output.target.buffer],{type:'video/mp4'});
+}
 async function draw(){
   const all=(await op('readonly',s=>s.getAll())).reverse(),box=$('#list');
   box.innerHTML=all.length?'':'<p class="s">Belum ada video.</p>';
@@ -272,7 +282,12 @@ async function draw(){
     d.querySelector('b').textContent=v.judul;d.querySelector('p').textContent=v.deskripsi;
     const unduh=(href,nama)=>{const a=document.createElement('a');a.href=href;a.download=nama;a.click()};
     const b=d.querySelectorAll('button');
-    b[0].onclick=()=>unduh(vid.src,v.id+'.'+v.ext);
+    b[0].onclick=async()=>{
+      b[0].disabled=true;b[0].textContent='Menyiapkan MP4...';
+      try{unduh(URL.createObjectURL(await rapikan(v.blob)),v.id+'.mp4')}
+      catch(e){alert('Gagal merapikan video: '+e.message+'. File asli yang diunduh.');unduh(vid.src,v.id+'.'+v.ext)}
+      b[0].disabled=false;b[0].textContent='Unduh video';
+    };
     b[1].onclick=()=>unduh(v.thumb,v.id+'.jpg');
     b[2].onclick=()=>navigator.clipboard.writeText(v.judul+'\n\n'+v.deskripsi).then(()=>b[2].textContent='Tersalin');
     b[3].onclick=async()=>{if(confirm('Hapus video ini?')){await op('readwrite',s=>s.delete(v.id));draw()}};
@@ -318,7 +333,7 @@ async function buat(){
     an.connect(dest);
     A[0].total=jml;frame(g,A[0],0,0,0);
     const stream=c.captureStream(30);stream.addTrack(dest.stream.getAudioTracks()[0]);
-    const mime=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/webm;codecs=vp8,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
+    const mime=['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/webm;codecs=vp8,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
     rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:3e6});
     const parts=[];rec.ondataavailable=e=>parts.push(e.data);
     const selesai=new Promise(ok=>rec.onstop=ok);
