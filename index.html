@@ -233,7 +233,7 @@ function latar(g,l,i,t){
 }
 function frame(g,sc,i,t,mulut){
   latar(g,sc.latar,i,t);
-  g.globalAlpha=Math.min(1,t*2);
+  g.globalAlpha=i?Math.min(1,t*2):1;
   tulis(g,sc.judul,150,52,'#172033');
   karakter(g,sc.emosi,sc.aksi,t,mulut);
   const w=sc.narasi.split(' '),n=7,at=Math.min(w.length-1,Math.floor(t/(sc.dur||5)*w.length));
@@ -244,34 +244,20 @@ function frame(g,sc,i,t,mulut){
 }
 
 /* ---------- musik ---------- */
-function musik(out){
-  const m=AC.createGain();m.gain.value=.07;m.connect(out);
+function musik(ctx,lama){
   const C=[[262,330,392],[220,262,330],[175,220,262],[196,247,294]];
-  let n=0;
-  const nada=()=>{
-    const f=C[(n>>3)%4][n%3]*(n%8?2:1),o=AC.createOscillator(),v=AC.createGain(),t=AC.currentTime;
-    o.type='triangle';o.frequency.value=f;
-    v.gain.setValueAtTime(.001,t);v.gain.linearRampToValueAtTime(1,t+.05);v.gain.exponentialRampToValueAtTime(.001,t+.9);
-    o.connect(v);v.connect(m);o.start(t);o.stop(t+1);n++;
-  };
-  const iv=setInterval(nada,380);
-  return()=>{clearInterval(iv);m.disconnect()};
+  for(let n=0;n*.38<lama;n++){
+    const o=ctx.createOscillator(),v=ctx.createGain(),t=n*.38;
+    o.type='triangle';o.frequency.value=C[(n>>3)%4][n%3]*(n%8?2:1);
+    v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(.07,t+.05);v.gain.exponentialRampToValueAtTime(.0001,t+.9);
+    o.connect(v);v.connect(ctx.destination);o.start(t);o.stop(t+1);
+  }
 }
 
 /* ---------- penyimpanan ---------- */
 const db=()=>new Promise((ok,no)=>{const r=indexedDB.open('mesinvideo',1);r.onupgradeneeded=()=>r.result.createObjectStore('v',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 async function op(mode,fn){const d=await db();return new Promise((ok,no)=>{const tx=d.transaction('v',mode),r=fn(tx.objectStore('v'));tx.oncomplete=()=>ok(r.result);tx.onerror=tx.onabort=()=>no(tx.error)})}
 
-// susun ulang rekaman jadi MP4 biasa (H.264 + AAC) agar durasinya terbaca penuh
-async function rapikan(blob){
-  const M=await import('https://cdn.jsdelivr.net/npm/mediabunny@1.25.0/+esm');
-  const input=new M.Input({source:new M.BlobSource(blob),formats:M.ALL_FORMATS});
-  const output=new M.Output({format:new M.Mp4OutputFormat({fastStart:'in-memory'}),target:new M.BufferTarget()});
-  const c=await M.Conversion.init({input,output,video:{codec:'avc'},audio:{codec:'aac'}});
-  if(c.discardedTracks.length)throw Error('HP tidak bisa mengubah salah satu trek');
-  await c.execute();
-  return new Blob([output.target.buffer],{type:'video/mp4'});
-}
 async function draw(){
   const all=(await op('readonly',s=>s.getAll())).reverse(),box=$('#list');
   box.innerHTML=all.length?'':'<p class="s">Belum ada video.</p>';
@@ -282,12 +268,7 @@ async function draw(){
     d.querySelector('b').textContent=v.judul;d.querySelector('p').textContent=v.deskripsi;
     const unduh=(href,nama)=>{const a=document.createElement('a');a.href=href;a.download=nama;a.click()};
     const b=d.querySelectorAll('button');
-    b[0].onclick=async()=>{
-      b[0].disabled=true;b[0].textContent='Menyiapkan MP4...';
-      try{unduh(URL.createObjectURL(await rapikan(v.blob)),v.id+'.mp4')}
-      catch(e){alert('Gagal merapikan video: '+e.message+'. File asli yang diunduh.');unduh(vid.src,v.id+'.'+v.ext)}
-      b[0].disabled=false;b[0].textContent='Unduh video';
-    };
+    b[0].onclick=()=>unduh(vid.src,v.id+'.'+v.ext);
     b[1].onclick=()=>unduh(v.thumb,v.id+'.jpg');
     b[2].onclick=()=>navigator.clipboard.writeText(v.judul+'\n\n'+v.deskripsi).then(()=>b[2].textContent='Tersalin');
     b[3].onclick=async()=>{if(confirm('Hapus video ini?')){await op('readwrite',s=>s.delete(v.id));draw()}};
@@ -298,7 +279,7 @@ async function draw(){
 /* ---------- mesin ---------- */
 async function buat(){
   if(!kunciGemini())return say('Belum ada key Gemini yang valid. Isi di Peraturan > API key.');
-  if(!window.MediaRecorder)return say('Browser ini tidak bisa merekam video. Pakai Chrome.');
+  
   busy=true;$('#go').disabled=true;
   AC=AC||new AudioContext();await AC.resume();
   let lock,stop,rec;
@@ -321,7 +302,7 @@ async function buat(){
     say('3/4 Membaca naskah...',30);
     const N=A.map(a=>a.narasi);
     potong(await suara(N.join('\n\n')),N).forEach((b,i)=>{A[i].audio=b;A[i].total=jml;A[i].dur=b.duration+.4});
-    say('4/4 Merekam video. Jangan pindah aplikasi.',60);
+    say('4/4 Menyusun video. Biarkan halaman terbuka.',60);
     const c=document.createElement('canvas');c.width=W;c.height=H;$('#live').replaceChildren(c);
     const g=c.getContext('2d');
     // thumbnail
@@ -329,33 +310,36 @@ async function buat(){
     kotak(g,30,70,660,300,30,'#fde047');tulis(g,n.thumbnail.toUpperCase(),190,76,'#172033',620);
     const thumb=c.toDataURL('image/jpeg',.85);
 
-    const dest=AC.createMediaStreamDestination(),an=AC.createAnalyser(),buf=new Uint8Array(an.fftSize=512);
-    an.connect(dest);
-    A[0].total=jml;frame(g,A[0],0,0,0);
-    const stream=c.captureStream(30);stream.addTrack(dest.stream.getAudioTracks()[0]);
-    const mime=['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/webm;codecs=vp8,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
-    rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:3e6});
-    const parts=[];rec.ondataavailable=e=>parts.push(e.data);
-    const selesai=new Promise(ok=>rec.onstop=ok);
-    let hilang=false;const cek=()=>{if(document.hidden)hilang=true};document.addEventListener('visibilitychange',cek);
-    rec.start(1000);stop=musik(dest);
+    if(!window.VideoEncoder||!window.AudioEncoder)throw Error('Chrome di HP ini belum mendukung pembuatan MP4. Perbarui Chrome.');
+    const M=await import('https://cdn.jsdelivr.net/npm/mediabunny@1.25.0/+esm');
+    const FPS=30,F=A.map(a=>Math.ceil(a.dur*FPS)),total=F.reduce((x,y)=>x+y,0)/FPS;
+    // campur suara dan musik
+    const off=new OfflineAudioContext(1,Math.ceil(total*48000),48000);
+    musik(off,total);
+    let mulai=0;
+    A.forEach((a,i)=>{const v=off.createBufferSource();v.buffer=a.audio;v.connect(off.destination);v.start(mulai);mulai+=F[i]/FPS});
+    const mix=await off.startRendering();
+    const output=new M.Output({format:new M.Mp4OutputFormat({fastStart:'in-memory'}),target:new M.BufferTarget()});
+    const gambar=new M.CanvasSource(c,{codec:'avc',bitrate:3e6}),audio=new M.AudioBufferSource({codec:'aac',bitrate:128e3});
+    output.addVideoTrack(gambar,{frameRate:FPS});output.addAudioTrack(audio);
+    await output.start();
+    const suaraMasuk=audio.add(mix);suaraMasuk.catch(()=>{});
+    let ke=0;
     for(let i=0;i<jml;i++){
-      const s=AC.createBufferSource();s.buffer=A[i].audio;s.connect(an);s.start();
-      const t0=AC.currentTime;
-      await new Promise(ok=>{const iv=setInterval(()=>{
-        const t=AC.currentTime-t0;
-        an.getByteTimeDomainData(buf);
-        frame(g,A[i],i,t,Math.min(1,buf.reduce((m,v)=>Math.max(m,Math.abs(v-128)),0)/70));
-        if(t>=A[i].dur){clearInterval(iv);ok()}
-      },33)});
-      say('4/4 Merekam video. Jangan pindah aplikasi.',60+Math.round((i+1)*39/jml));
+      const d=A[i].audio.getChannelData(0),sr=A[i].audio.sampleRate;
+      for(let f=0;f<F[i];f++,ke++){
+        const awal=Math.floor(f/FPS*sr);
+        let puncak=0;for(let k=awal;k<awal+1024&&k<d.length;k++)puncak=Math.max(puncak,Math.abs(d[k]));
+        frame(g,A[i],i,f/FPS,Math.min(1,puncak*1.8));
+        await gambar.add(ke/FPS,1/FPS);
+        if(ke%30==0){say(`4/4 Menyusun video: ${Math.round(ke/FPS)} dari ${Math.round(total)} detik`,60+Math.round(39*ke/(total*FPS)));await wait(0)}
+      }
     }
-    rec.stop();await selesai;
-    document.removeEventListener('visibilitychange',cek);
-    if(hilang)throw Error('Layar sempat ditinggalkan, rekaman rusak. Ulangi dan tetap di halaman ini.');
-    const blob=new Blob(parts,{type:rec.mimeType});
+    await suaraMasuk;
+    await output.finalize();
+    const blob=new Blob([output.target.buffer],{type:'video/mp4'});
     const deskripsi=n.deskripsi+(simpan.web?'':'\n\n[Catatan: riset tanpa pencarian web, periksa faktanya]');
-    await op('readwrite',s=>s.put({id:'video-'+Date.now(),judul:n.judul,deskripsi,thumb,blob,ext:blob.type.includes('mp4')?'mp4':'webm'}));
+    await op('readwrite',s=>s.put({id:'video-'+Date.now(),judul:n.judul,deskripsi,thumb,blob,ext:'mp4'}));
     localStorage.removeItem('mv_draf');
     say('Selesai. Video ada di menu Asset.',100);draw();
   }catch(e){say('Gagal: '+e.message)}
